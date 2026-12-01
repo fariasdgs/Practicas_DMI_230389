@@ -70,6 +70,6 @@ Future<void> openMovieSearch(BuildContext context, WidgetRef ref) async {
     ),
   );
   if (movie != null && context.mounted) {
-    context.push('/home/$tab/movie/${movie.id}');
+    context.push(movie.detailLocation(tab));
   }
 }

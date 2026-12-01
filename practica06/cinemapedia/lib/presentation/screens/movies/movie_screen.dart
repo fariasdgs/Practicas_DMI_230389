@@ -157,19 +157,19 @@ class _MovieDetails extends ConsumerWidget {
           padding: const EdgeInsets.all(12),
           child: Text(country.text('cast'), style: textStyles.titleLarge),
         ),
-        _ActorsByMovie(movieId: movie.id.toString()),
+        _ActorsByMovie(movieId: movie.catalogId),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           child: MovieRating(key: const ValueKey('movie-rating'), movie: movie),
         ),
         MovieTrailerSection(
           key: const ValueKey('movie-trailer'),
-          movieId: movie.id.toString(),
+          movieId: movie.catalogId,
         ),
 
-        AdditionalMovieVideos(movieId: movie.id.toString()),
+        AdditionalMovieVideos(movieId: movie.catalogId),
         ref
-            .watch(similarMoviesProvider(movie.id.toString()))
+            .watch(similarMoviesProvider(movie.catalogId))
             .when(
               data: (movies) => movies.isEmpty
                   ? const SizedBox.shrink()
@@ -180,7 +180,7 @@ class _MovieDetails extends ConsumerWidget {
               loading: () => const LinearProgressIndicator(),
               error: (_, _) => TextButton(
                 onPressed: () =>
-                    ref.invalidate(similarMoviesProvider(movie.id.toString())),
+                    ref.invalidate(similarMoviesProvider(movie.catalogId)),
                 child: Text(
                   "${country.text('similar')} · ${country.text('retry')}",
                 ),

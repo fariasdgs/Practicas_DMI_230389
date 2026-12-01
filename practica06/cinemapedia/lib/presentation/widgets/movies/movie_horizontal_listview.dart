@@ -91,7 +91,9 @@ class _Slide extends StatelessWidget {
             width: 150,
             child: GestureDetector(
               onTap: () => context.push(
-                '/home/${GoRouterState.of(context).pathParameters['page'] ?? '0'}/movie/${movie.id}',
+                movie.detailLocation(
+                  GoRouterState.of(context).pathParameters['page'] ?? '0',
+                ),
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),

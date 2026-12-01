@@ -1,3 +1,4 @@
+import 'package:cinemapedia/presentation/providers/movies/content_type_provider.dart';
 import 'package:cinemapedia/config/constants/cinema_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -56,6 +57,9 @@ class MainApp extends ConsumerWidget {
     final preferences = ref.watch(cinemaPreferencesProvider);
     ref.listen(movieCountryProvider, (_, country) {
       preferences?.setString(movieCountryPreference, country.code);
+    });
+    ref.listen(contentTypeProvider, (_, type) {
+      preferences?.setString(contentTypePreference, type.name);
     });
     return MaterialApp.router(
       routerConfig: appRouter,

@@ -1,3 +1,4 @@
+import 'package:cinemapedia/presentation/providers/movies/content_type_provider.dart';
 import 'package:cinemapedia/presentation/providers/movies/movie_country_provider.dart';
 import 'package:cinemapedia/presentation/providers/movies/movies_providers.dart';
 import 'package:cinemapedia/presentation/widgets/movies/movies_mansory.dart';
@@ -24,7 +25,10 @@ class PopularView extends ConsumerWidget {
                 }
                 return false;
               },
-              child: MovieMasonry(key: ValueKey(country), movies: state.movies),
+              child: MovieMasonry(
+                key: ValueKey((country, ref.watch(contentTypeProvider))),
+                movies: state.movies,
+              ),
             ),
           ),
           if (state.isLoading) const LinearProgressIndicator(),
