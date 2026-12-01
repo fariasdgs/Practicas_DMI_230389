@@ -313,7 +313,13 @@ void main() {
       await tester.pumpWidget(app(router, repository: repository));
       await tester.pumpAndSettle();
       expect(find.text('Inicio'), findsOneWidget);
-      expect(find.text('Categorías'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(BottomNavigationBar),
+          matching: find.text('Populares'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Favoritos'), findsOneWidget);
 
       final homeState = tester.state(find.byType(HomeView));

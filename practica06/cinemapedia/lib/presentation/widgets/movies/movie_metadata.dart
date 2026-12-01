@@ -25,7 +25,7 @@ class MovieMetadata extends ConsumerWidget {
     final stars = (movie.voteAverage / 2).clamp(0.0, 5.0);
     final format = NumberFormat('0.0', country.language.replaceAll('-', '_'));
     final label = certification.when(
-      data: (value) => value ?? country.text('unrated'),
+      data: (value) => value ?? 'NR',
       loading: () => '…',
       error: (_, _) => country.text('unavailable'),
     );

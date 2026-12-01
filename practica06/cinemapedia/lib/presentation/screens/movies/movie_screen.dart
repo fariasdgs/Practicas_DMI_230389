@@ -1,3 +1,4 @@
+import 'package:cinemapedia/presentation/widgets/movies/movie_metadata.dart';
 import 'package:cinemapedia/presentation/widgets/movies/movie_favorite_button.dart';
 import 'package:flutter/material.dart';
 import 'package:cinemapedia/presentation/widgets/movies/movie_horizontal_listview.dart';
@@ -119,6 +120,7 @@ class _MovieDetails extends ConsumerWidget {
                         MaterialLocalizations.of(context)
                             .formatFullDate(movie.releaseDate!),
                       ),
+                    MovieMetadata(movie: movie, showStars: false),
                     Text(movie.overview),
                   ],
                 ),
