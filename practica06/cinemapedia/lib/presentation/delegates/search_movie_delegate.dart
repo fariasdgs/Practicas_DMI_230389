@@ -1,9 +1,11 @@
+import 'package:cinemapedia/domain/entities/content_type.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:flutter/material.dart';
 import 'package:cinemapedia/config/constants/movie_country.dart';
 
 class SearchMovieDelegate extends SearchDelegate<Movie?> {
   final MovieCountry country;
+  final ContentType contentType;
   final List<Movie> initialMovies;
   final Future<List<Movie>> Function(String) searchMovies;
   int _revision = 0;
@@ -12,9 +14,10 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
 
   SearchMovieDelegate({
     this.country = MovieCountry.mexico,
+    this.contentType = ContentType.movie,
     required this.initialMovies,
     required this.searchMovies,
-  }) : super(searchFieldLabel: country.text('search'));
+  }) : super(searchFieldLabel: country.catalogText('search', contentType));
 
   @override
   List<Widget> buildActions(BuildContext context) => [
@@ -53,7 +56,9 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
           return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         }
         if (snapshot.hasError) {
-          return Center(child: Text(country.text('searchError')));
+          return Center(
+            child: Text(country.catalogText('searchError', contentType)),
+          );
         }
         final movies = snapshot.data ?? [];
         return ListView.builder(

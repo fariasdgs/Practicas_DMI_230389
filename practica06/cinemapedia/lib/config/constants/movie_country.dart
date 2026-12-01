@@ -1,3 +1,5 @@
+import 'package:cinemapedia/domain/entities/content_type.dart';
+
 enum MovieCountry {
   mexico('MX', 'es-MX', '🇲🇽', 'México', 'América del Norte'),
   usa('US', 'en-US', '🇺🇸', 'United States', 'North America'),
@@ -37,6 +39,13 @@ enum MovieCountry {
 
   String text(String key) =>
       _translations[languageCode]?[key] ?? _translations['en']![key] ?? key;
+
+  String catalogText(String key, ContentType type) {
+    if (type == ContentType.series) {
+      return _seriesTranslations[languageCode]?[key] ?? text(key);
+    }
+    return text(key);
+  }
 
   static const _translations = {
     'en': {
@@ -502,6 +511,107 @@ enum MovieCountry {
       'menu': 'فتح القائمة',
       'refresh': 'تحديث',
       'loading': 'جارٍ التحميل',
+    },
+  };
+
+  static const _seriesTranslations = {
+    'en': {
+      'countryMovies': 'TV shows from this country',
+      'nowPlaying': 'On the air',
+      'upcoming': 'Upcoming series',
+      'similar': 'Similar series',
+      'search': 'Search TV shows',
+      'searchError': 'Could not search for TV shows',
+      'emptyFavorites': 'You have no favorite series',
+      'empty': 'No series available in this region.',
+      'noTrailer': 'No trailer is available for this series.',
+      'favoriteAdded': 'Series added to Favorites',
+      'favoriteRemoved': 'Series removed from Favorites',
+      'loadingMovies': 'Loading TV shows',
+    },
+    'es': {
+      'countryMovies': 'Series del país',
+      'nowPlaying': 'En emisión',
+      'upcoming': 'Próximas series',
+      'similar': 'Series similares',
+      'search': 'Buscar series',
+      'searchError': 'No se pudieron buscar series',
+      'emptyFavorites': 'No tienes series favoritas',
+      'empty': 'No hay series disponibles en esta región.',
+      'noTrailer': 'No hay tráiler disponible para esta serie.',
+      'favoriteAdded': 'Serie agregada a Favoritos',
+      'favoriteRemoved': 'Serie eliminada de Favoritos',
+      'loadingMovies': 'Cargando series',
+    },
+    'de': {
+      'countryMovies': 'Serien aus diesem Land',
+      'nowPlaying': 'Laufende Serien',
+      'upcoming': 'Demnächst',
+      'similar': 'Ähnliche Serien',
+      'search': 'Serien suchen',
+      'searchError': 'Seriensuche fehlgeschlagen',
+      'emptyFavorites': 'Du hast noch keine Lieblingsserien',
+      'empty': 'Keine Serien in dieser Region verfügbar.',
+      'noTrailer': 'Für diese Serie gibt es keinen Trailer.',
+      'favoriteAdded': 'Serie zu Favoriten hinzugefügt',
+      'favoriteRemoved': 'Serie aus Favoriten entfernt',
+      'loadingMovies': 'Serien werden geladen',
+    },
+    'pt': {
+      'countryMovies': 'Séries deste país',
+      'nowPlaying': 'No ar',
+      'upcoming': 'Próximas séries',
+      'similar': 'Séries semelhantes',
+      'search': 'Buscar séries',
+      'searchError': 'Não foi possível buscar séries',
+      'emptyFavorites': 'Você não tem séries favoritas',
+      'empty': 'Nenhuma série disponível nesta região.',
+      'noTrailer': 'Não há trailer disponível para esta série.',
+      'favoriteAdded': 'Série adicionada aos Favoritos',
+      'favoriteRemoved': 'Série removida dos Favoritos',
+      'loadingMovies': 'Carregando séries',
+    },
+    'ja': {
+      'countryMovies': 'この国のテレビシリーズ',
+      'nowPlaying': '放送中',
+      'upcoming': '近日放送',
+      'similar': '似ているシリーズ',
+      'search': 'シリーズを検索',
+      'searchError': 'シリーズを検索できませんでした',
+      'emptyFavorites': 'お気に入りのシリーズはありません',
+      'empty': 'この地域ではシリーズが見つかりません。',
+      'noTrailer': 'このシリーズの予告編はありません。',
+      'favoriteAdded': 'シリーズをお気に入りに追加しました',
+      'favoriteRemoved': 'シリーズをお気に入りから削除しました',
+      'loadingMovies': 'シリーズを読み込み中',
+    },
+    'zh': {
+      'countryMovies': '本地区剧集',
+      'nowPlaying': '正在播出',
+      'upcoming': '即将播出',
+      'similar': '相似剧集',
+      'search': '搜索剧集',
+      'searchError': '搜索剧集失败',
+      'emptyFavorites': '还没有收藏的剧集',
+      'empty': '本地区暂无剧集。',
+      'noTrailer': '此剧集暂无预告片。',
+      'favoriteAdded': '剧集已加入收藏',
+      'favoriteRemoved': '剧集已取消收藏',
+      'loadingMovies': '正在加载剧集',
+    },
+    'ar': {
+      'countryMovies': 'مسلسلات من هذه المنطقة',
+      'nowPlaying': 'تُعرض الآن',
+      'upcoming': 'مسلسلات قادمة',
+      'similar': 'مسلسلات مشابهة',
+      'search': 'البحث عن مسلسلات',
+      'searchError': 'تعذّر البحث عن المسلسلات',
+      'emptyFavorites': 'لا توجد مسلسلات في المفضلة',
+      'empty': 'لا توجد مسلسلات متاحة في هذه المنطقة.',
+      'noTrailer': 'لا يوجد مقطع دعائي لهذا المسلسل.',
+      'favoriteAdded': 'تمت إضافة المسلسل إلى المفضلة',
+      'favoriteRemoved': 'تمت إزالة المسلسل من المفضلة',
+      'loadingMovies': 'جارٍ تحميل المسلسلات',
     },
   };
 }

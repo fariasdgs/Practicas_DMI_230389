@@ -174,7 +174,7 @@ class _MovieDetails extends ConsumerWidget {
               data: (movies) => movies.isEmpty
                   ? const SizedBox.shrink()
                   : MovieHorizontalListview(
-                      title: country.text('similar'),
+                      title: country.catalogText('similar', movie.contentType),
                       movies: movies,
                     ),
               loading: () => const LinearProgressIndicator(),
@@ -182,7 +182,7 @@ class _MovieDetails extends ConsumerWidget {
                 onPressed: () =>
                     ref.invalidate(similarMoviesProvider(movie.catalogId)),
                 child: Text(
-                  "${country.text('similar')} · ${country.text('retry')}",
+                  "${country.catalogText('similar', movie.contentType)} · ${country.text('retry')}",
                 ),
               ),
             ),

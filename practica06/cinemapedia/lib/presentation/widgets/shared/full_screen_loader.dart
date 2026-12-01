@@ -1,3 +1,5 @@
+import 'package:cinemapedia/domain/entities/content_type.dart';
+import 'package:cinemapedia/presentation/providers/movies/content_type_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cinemapedia/config/constants/movie_country.dart';
@@ -6,7 +8,10 @@ import 'package:cinemapedia/presentation/providers/movies/movie_country_provider
 class FullScreenLoader extends ConsumerWidget {
   const FullScreenLoader({super.key});
 
-  Stream<String> getLoadingMessages(MovieCountry country) {
+  Stream<String> getLoadingMessages(
+    MovieCountry country,
+    ContentType contentType,
+  ) {
     final messages = [
       'loadingMovies',
       'loadingPopcorn',
@@ -14,7 +19,7 @@ class FullScreenLoader extends ConsumerWidget {
       'loadingCalling',
       'loadingAlmost',
       'loadingSlow',
-    ].map(country.text).toList();
+    ].map((key) => country.catalogText(key, contentType)).toList();
 
     return Stream.periodic(const Duration(milliseconds: 1200), (step) {
       return messages[step];
@@ -24,6 +29,7 @@ class FullScreenLoader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final country = ref.watch(movieCountryProvider);
+    final type = ref.watch(contentTypeProvider);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -34,7 +40,7 @@ class FullScreenLoader extends ConsumerWidget {
           const SizedBox(height: 10),
 
           StreamBuilder(
-            stream: getLoadingMessages(country),
+            stream: getLoadingMessages(country, type),
             builder: (context, snapshot) {
               if (!snapshot.hasData) return Text(country.text('loading'));
 

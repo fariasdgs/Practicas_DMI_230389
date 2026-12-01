@@ -36,8 +36,12 @@ class _MovieFavoriteButtonState extends ConsumerState<MovieFavoriteButton> {
           SnackBar(
             content: Text(
               isFavorite
-                  ? ref.read(movieCountryProvider).text('favoriteAdded')
-                  : ref.read(movieCountryProvider).text('favoriteRemoved'),
+                  ? ref
+                        .read(movieCountryProvider)
+                        .catalogText('favoriteAdded', movie.contentType)
+                  : ref
+                        .read(movieCountryProvider)
+                        .catalogText('favoriteRemoved', movie.contentType),
             ),
           ),
         );

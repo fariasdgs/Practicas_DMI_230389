@@ -71,7 +71,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    '${country.flag} ${country.name} · ${country.text('countryMovies')}',
+                    '${country.flag} ${country.name} · ${country.catalogText('countryMovies', type)}',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
@@ -104,12 +104,12 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     lists[index].error == null)
                   Padding(
                     padding: const EdgeInsets.all(12),
-                    child: Text(country.text('empty')),
+                    child: Text(country.catalogText('empty', type)),
                   ),
                 MovieHorizontalListview(
                   key: ValueKey((country, type, index)),
                   movies: lists[index].movies,
-                  title: country.text(titles[index]),
+                  title: country.catalogText(titles[index], type),
                   loadNextPage: () =>
                       ref.read(providers[index].notifier).loadNextPage(),
                 ),

@@ -214,8 +214,9 @@ class MoviedbDatasource extends MoviesDatasource {
 
   @override
   Future<List<Movie>> getUpcoming({int page = 1}) async {
-    if (!_showsSeries)
+    if (!_showsSeries) {
       return _getMovies('/movie/upcoming', query: {'page': page});
+    }
     final now = DateTime.now();
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
     return _getMovies(

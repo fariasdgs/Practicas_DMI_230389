@@ -30,12 +30,12 @@ class FavoritesView extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(country.text('emptyFavorites')),
+                    Text(country.catalogText('emptyFavorites', type)),
                     const SizedBox(height: 12),
                     FilledButton.icon(
                       onPressed: () => openMovieSearch(context, ref),
                       icon: const Icon(Icons.search),
-                      label: Text(country.text('search')),
+                      label: Text(country.catalogText('search', type)),
                     ),
                   ],
                 ),

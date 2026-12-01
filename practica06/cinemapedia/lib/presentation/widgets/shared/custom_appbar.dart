@@ -1,3 +1,4 @@
+import 'package:cinemapedia/presentation/providers/movies/content_type_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:cinemapedia/presentation/widgets/movies/country_selector.dart';
 import 'package:cinemapedia/presentation/providers/movies/movie_country_provider.dart';
@@ -43,7 +44,10 @@ class CustomAppbar extends ConsumerWidget {
               ),
               const CountrySelector(),
               IconButton(
-                tooltip: country.text('search'),
+                tooltip: country.catalogText(
+                  'search',
+                  ref.watch(contentTypeProvider),
+                ),
                 onPressed: () => openMovieSearch(context, ref),
                 icon: const Icon(Icons.search),
               ),
@@ -63,6 +67,7 @@ Future<void> openMovieSearch(BuildContext context, WidgetRef ref) async {
     context: context,
     delegate: SearchMovieDelegate(
       country: country,
+      contentType: ref.read(contentTypeProvider),
       initialMovies: ref.read(searchedMoviesProvider),
       searchMovies: ref
           .read(searchedMoviesProvider.notifier)
