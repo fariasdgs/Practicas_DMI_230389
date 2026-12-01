@@ -1,3 +1,4 @@
+import 'package:cinemapedia/domain/entities/content_type.dart';
 import 'package:cinemapedia/domain/datasources/local_storage_datasource.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,16 @@ final favoriteMoviesProvider =
     ) {
       return FavoriteMoviesNotifier(ref.watch(localStorageProvider));
     });
+
+final favoriteSeriesProvider =
+    StateNotifierProvider<FavoriteMoviesNotifier, AsyncValue<List<Movie>>>(
+      (ref) => FavoriteMoviesNotifier(ref.watch(seriesStorageProvider)),
+    );
+
+StateNotifierProvider<FavoriteMoviesNotifier, AsyncValue<List<Movie>>>
+favoritesFor(ContentType type) => type == ContentType.series
+    ? favoriteSeriesProvider
+    : favoriteMoviesProvider;
 
 class FavoriteMoviesNotifier extends StateNotifier<AsyncValue<List<Movie>>> {
   final LocalStorageDatasource storage;
