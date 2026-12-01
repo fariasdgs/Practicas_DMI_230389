@@ -117,7 +117,7 @@ class _MovieDetails extends ConsumerWidget {
                     if (movie.releaseDate != null)
                       Text(
                         MaterialLocalizations.of(context)
-                            .formatMediumDate(movie.releaseDate!),
+                            .formatFullDate(movie.releaseDate!),
                       ),
                     Text(movie.overview),
                   ],
