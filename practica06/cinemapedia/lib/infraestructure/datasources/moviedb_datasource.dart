@@ -165,6 +165,12 @@ class MoviedbDatasource extends MoviesDatasource {
   }
 
   @override
+  Future<List<Movie>> getSimilarMovies(String movieId) async {
+    final response = await dio.get('/movie/$movieId/similar');
+    return _jsonToMovies(response.data);
+  }
+
+  @override
   Future<Movie> getMovieById(String id) async {
     final response = await dio.get('/movie/$id');
     if (response.statusCode != 200) {

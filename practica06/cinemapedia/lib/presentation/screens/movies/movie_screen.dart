@@ -1,5 +1,6 @@
 import 'package:cinemapedia/presentation/widgets/movies/movie_favorite_button.dart';
 import 'package:flutter/material.dart';
+import 'package:cinemapedia/presentation/widgets/movies/movie_horizontal_listview.dart';
 import 'package:cinemapedia/presentation/widgets/movies/movie_rating.dart';
 import 'package:cinemapedia/presentation/widgets/movies/movie_trailer.dart';
 import 'package:cinemapedia/presentation/providers/movies/movie_country_provider.dart';
@@ -113,6 +114,11 @@ class _MovieDetails extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(movie.title, style: textStyles.titleLarge),
+                    if (movie.releaseDate != null)
+                      Text(
+                        MaterialLocalizations.of(context)
+                            .formatMediumDate(movie.releaseDate!),
+                      ),
                     Text(movie.overview),
                   ],
                 ),
@@ -155,6 +161,24 @@ class _MovieDetails extends ConsumerWidget {
           movieId: movie.id.toString(),
         ),
 
+        ref
+            .watch(similarMoviesProvider(movie.id.toString()))
+            .when(
+              data: (movies) => movies.isEmpty
+                  ? const SizedBox.shrink()
+                  : MovieHorizontalListview(
+                      title: country.text('similar'),
+                      movies: movies,
+                    ),
+              loading: () => const LinearProgressIndicator(),
+              error: (_, _) => TextButton(
+                onPressed: () =>
+                    ref.invalidate(similarMoviesProvider(movie.id.toString())),
+                child: Text(
+                  "${country.text('similar')} · ${country.text('retry')}",
+                ),
+              ),
+            ),
         const SizedBox(height: 50),
       ],
     );
