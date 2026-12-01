@@ -20,7 +20,7 @@ class MovieMetadata extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final country = ref.watch(movieCountryProvider);
     final certification = ref.watch(
-      movieCertificationProvider(movie.id.toString()),
+      movieCertificationProvider(movie.catalogId),
     );
     final stars = (movie.voteAverage / 2).clamp(0.0, 5.0);
     final format = NumberFormat('0.0', country.language.replaceAll('-', '_'));
@@ -68,7 +68,7 @@ class MovieMetadata extends ConsumerWidget {
           child: InkWell(
             onTap: certification.hasError
                 ? () => ref.invalidate(
-                    movieCertificationProvider(movie.id.toString()),
+                    movieCertificationProvider(movie.catalogId),
                   )
                 : null,
             child: Text(

@@ -19,14 +19,15 @@ class _MovieFavoriteButtonState extends ConsumerState<MovieFavoriteButton> {
 
   Future<void> _toggleFavorite() async {
     if (_saving) return;
+    final movie = widget.movie;
     setState(() => _saving = true);
     try {
       await ref
-          .read(favoriteMoviesProvider.notifier)
-          .toggleFavoriteMovie(widget.movie);
+          .read(favoritesFor(movie.contentType).notifier)
+          .toggleFavoriteMovie(movie);
       if (!mounted) return;
       final isFavorite = await ref.refresh(
-        isFavoriteMovieProvider(widget.movie.id).future,
+        isFavoriteInCatalogProvider((movie.contentType, movie.id)).future,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -35,8 +36,12 @@ class _MovieFavoriteButtonState extends ConsumerState<MovieFavoriteButton> {
           SnackBar(
             content: Text(
               isFavorite
-                  ? ref.read(movieCountryProvider).text('favoriteAdded')
-                  : ref.read(movieCountryProvider).text('favoriteRemoved'),
+                  ? ref
+                        .read(movieCountryProvider)
+                        .catalogText('favoriteAdded', movie.contentType)
+                  : ref
+                        .read(movieCountryProvider)
+                        .catalogText('favoriteRemoved', movie.contentType),
             ),
           ),
         );
@@ -55,7 +60,11 @@ class _MovieFavoriteButtonState extends ConsumerState<MovieFavoriteButton> {
   @override
   Widget build(BuildContext context) {
     final country = ref.watch(movieCountryProvider);
-    final favorite = ref.watch(isFavoriteMovieProvider(widget.movie.id));
+    final provider = isFavoriteInCatalogProvider((
+      widget.movie.contentType,
+      widget.movie.id,
+    ));
+    final favorite = ref.watch(provider);
     final selected = favorite.asData?.value ?? false;
     final busy = _saving || favorite.isLoading;
     return TextButton.icon(
@@ -63,7 +72,7 @@ class _MovieFavoriteButtonState extends ConsumerState<MovieFavoriteButton> {
       onPressed: busy
           ? null
           : favorite.hasError
-          ? () => ref.invalidate(isFavoriteMovieProvider(widget.movie.id))
+          ? () => ref.invalidate(provider)
           : _toggleFavorite,
       icon: busy
           ? const SizedBox(

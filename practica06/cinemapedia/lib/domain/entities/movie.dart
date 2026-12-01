@@ -1,4 +1,7 @@
+import 'content_type.dart';
+
 class Movie {
+  final ContentType contentType;
   final bool adult;
   final String backdropPath;
   final List<String> genreIds;
@@ -14,7 +17,11 @@ class Movie {
   final double voteAverage;
   final int voteCount;
 
+  String get catalogId => contentType.catalogId(id.toString());
+  String detailLocation(String tab) => '/home/$tab/${contentType.tmdbPath}/$id';
+
   Movie({
+    this.contentType = ContentType.movie,
     required this.adult,
     required this.backdropPath,
     required this.genreIds,

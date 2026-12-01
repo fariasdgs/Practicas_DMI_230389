@@ -18,7 +18,19 @@ class $FavoriteMoviesTable extends FavoriteMovies
     aliasedName,
     false,
     type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentTypeMeta = const VerificationMeta(
+    'contentType',
+  );
+  @override
+  late final GeneratedColumn<String> contentType = GeneratedColumn<String>(
+    'content_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
+    defaultValue: const Constant('movie'),
   );
   static const VerificationMeta _backdropPathMeta = const VerificationMeta(
     'backdropPath',
@@ -77,6 +89,7 @@ class $FavoriteMoviesTable extends FavoriteMovies
   @override
   List<GeneratedColumn> get $columns => [
     movieId,
+    contentType,
     backdropPath,
     originalTitle,
     posterPath,
@@ -99,6 +112,17 @@ class $FavoriteMoviesTable extends FavoriteMovies
       context.handle(
         _movieIdMeta,
         movieId.isAcceptableOrUnknown(data['movie_id']!, _movieIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_movieIdMeta);
+    }
+    if (data.containsKey('content_type')) {
+      context.handle(
+        _contentTypeMeta,
+        contentType.isAcceptableOrUnknown(
+          data['content_type']!,
+          _contentTypeMeta,
+        ),
       );
     }
     if (data.containsKey('backdrop_path')) {
@@ -152,7 +176,7 @@ class $FavoriteMoviesTable extends FavoriteMovies
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {movieId};
+  Set<GeneratedColumn> get $primaryKey => {movieId, contentType};
   @override
   FavoriteMovy map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -160,6 +184,10 @@ class $FavoriteMoviesTable extends FavoriteMovies
       movieId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}movie_id'],
+      )!,
+      contentType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_type'],
       )!,
       backdropPath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -192,6 +220,7 @@ class $FavoriteMoviesTable extends FavoriteMovies
 
 class FavoriteMovy extends DataClass implements Insertable<FavoriteMovy> {
   final int movieId;
+  final String contentType;
   final String backdropPath;
   final String originalTitle;
   final String posterPath;
@@ -199,6 +228,7 @@ class FavoriteMovy extends DataClass implements Insertable<FavoriteMovy> {
   final double voteAverage;
   const FavoriteMovy({
     required this.movieId,
+    required this.contentType,
     required this.backdropPath,
     required this.originalTitle,
     required this.posterPath,
@@ -209,6 +239,7 @@ class FavoriteMovy extends DataClass implements Insertable<FavoriteMovy> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['movie_id'] = Variable<int>(movieId);
+    map['content_type'] = Variable<String>(contentType);
     map['backdrop_path'] = Variable<String>(backdropPath);
     map['original_title'] = Variable<String>(originalTitle);
     map['poster_path'] = Variable<String>(posterPath);
@@ -220,6 +251,7 @@ class FavoriteMovy extends DataClass implements Insertable<FavoriteMovy> {
   FavoriteMoviesCompanion toCompanion(bool nullToAbsent) {
     return FavoriteMoviesCompanion(
       movieId: Value(movieId),
+      contentType: Value(contentType),
       backdropPath: Value(backdropPath),
       originalTitle: Value(originalTitle),
       posterPath: Value(posterPath),
@@ -235,6 +267,7 @@ class FavoriteMovy extends DataClass implements Insertable<FavoriteMovy> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return FavoriteMovy(
       movieId: serializer.fromJson<int>(json['movieId']),
+      contentType: serializer.fromJson<String>(json['contentType']),
       backdropPath: serializer.fromJson<String>(json['backdropPath']),
       originalTitle: serializer.fromJson<String>(json['originalTitle']),
       posterPath: serializer.fromJson<String>(json['posterPath']),
@@ -247,6 +280,7 @@ class FavoriteMovy extends DataClass implements Insertable<FavoriteMovy> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'movieId': serializer.toJson<int>(movieId),
+      'contentType': serializer.toJson<String>(contentType),
       'backdropPath': serializer.toJson<String>(backdropPath),
       'originalTitle': serializer.toJson<String>(originalTitle),
       'posterPath': serializer.toJson<String>(posterPath),
@@ -257,6 +291,7 @@ class FavoriteMovy extends DataClass implements Insertable<FavoriteMovy> {
 
   FavoriteMovy copyWith({
     int? movieId,
+    String? contentType,
     String? backdropPath,
     String? originalTitle,
     String? posterPath,
@@ -264,6 +299,7 @@ class FavoriteMovy extends DataClass implements Insertable<FavoriteMovy> {
     double? voteAverage,
   }) => FavoriteMovy(
     movieId: movieId ?? this.movieId,
+    contentType: contentType ?? this.contentType,
     backdropPath: backdropPath ?? this.backdropPath,
     originalTitle: originalTitle ?? this.originalTitle,
     posterPath: posterPath ?? this.posterPath,
@@ -273,6 +309,9 @@ class FavoriteMovy extends DataClass implements Insertable<FavoriteMovy> {
   FavoriteMovy copyWithCompanion(FavoriteMoviesCompanion data) {
     return FavoriteMovy(
       movieId: data.movieId.present ? data.movieId.value : this.movieId,
+      contentType: data.contentType.present
+          ? data.contentType.value
+          : this.contentType,
       backdropPath: data.backdropPath.present
           ? data.backdropPath.value
           : this.backdropPath,
@@ -293,6 +332,7 @@ class FavoriteMovy extends DataClass implements Insertable<FavoriteMovy> {
   String toString() {
     return (StringBuffer('FavoriteMovy(')
           ..write('movieId: $movieId, ')
+          ..write('contentType: $contentType, ')
           ..write('backdropPath: $backdropPath, ')
           ..write('originalTitle: $originalTitle, ')
           ..write('posterPath: $posterPath, ')
@@ -305,6 +345,7 @@ class FavoriteMovy extends DataClass implements Insertable<FavoriteMovy> {
   @override
   int get hashCode => Object.hash(
     movieId,
+    contentType,
     backdropPath,
     originalTitle,
     posterPath,
@@ -316,6 +357,7 @@ class FavoriteMovy extends DataClass implements Insertable<FavoriteMovy> {
       identical(this, other) ||
       (other is FavoriteMovy &&
           other.movieId == this.movieId &&
+          other.contentType == this.contentType &&
           other.backdropPath == this.backdropPath &&
           other.originalTitle == this.originalTitle &&
           other.posterPath == this.posterPath &&
@@ -325,63 +367,78 @@ class FavoriteMovy extends DataClass implements Insertable<FavoriteMovy> {
 
 class FavoriteMoviesCompanion extends UpdateCompanion<FavoriteMovy> {
   final Value<int> movieId;
+  final Value<String> contentType;
   final Value<String> backdropPath;
   final Value<String> originalTitle;
   final Value<String> posterPath;
   final Value<String> title;
   final Value<double> voteAverage;
+  final Value<int> rowid;
   const FavoriteMoviesCompanion({
     this.movieId = const Value.absent(),
+    this.contentType = const Value.absent(),
     this.backdropPath = const Value.absent(),
     this.originalTitle = const Value.absent(),
     this.posterPath = const Value.absent(),
     this.title = const Value.absent(),
     this.voteAverage = const Value.absent(),
+    this.rowid = const Value.absent(),
   });
   FavoriteMoviesCompanion.insert({
-    this.movieId = const Value.absent(),
+    required int movieId,
+    this.contentType = const Value.absent(),
     required String backdropPath,
     required String originalTitle,
     required String posterPath,
     required String title,
     this.voteAverage = const Value.absent(),
-  }) : backdropPath = Value(backdropPath),
+    this.rowid = const Value.absent(),
+  }) : movieId = Value(movieId),
+       backdropPath = Value(backdropPath),
        originalTitle = Value(originalTitle),
        posterPath = Value(posterPath),
        title = Value(title);
   static Insertable<FavoriteMovy> custom({
     Expression<int>? movieId,
+    Expression<String>? contentType,
     Expression<String>? backdropPath,
     Expression<String>? originalTitle,
     Expression<String>? posterPath,
     Expression<String>? title,
     Expression<double>? voteAverage,
+    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (movieId != null) 'movie_id': movieId,
+      if (contentType != null) 'content_type': contentType,
       if (backdropPath != null) 'backdrop_path': backdropPath,
       if (originalTitle != null) 'original_title': originalTitle,
       if (posterPath != null) 'poster_path': posterPath,
       if (title != null) 'title': title,
       if (voteAverage != null) 'vote_average': voteAverage,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
   FavoriteMoviesCompanion copyWith({
     Value<int>? movieId,
+    Value<String>? contentType,
     Value<String>? backdropPath,
     Value<String>? originalTitle,
     Value<String>? posterPath,
     Value<String>? title,
     Value<double>? voteAverage,
+    Value<int>? rowid,
   }) {
     return FavoriteMoviesCompanion(
       movieId: movieId ?? this.movieId,
+      contentType: contentType ?? this.contentType,
       backdropPath: backdropPath ?? this.backdropPath,
       originalTitle: originalTitle ?? this.originalTitle,
       posterPath: posterPath ?? this.posterPath,
       title: title ?? this.title,
       voteAverage: voteAverage ?? this.voteAverage,
+      rowid: rowid ?? this.rowid,
     );
   }
 
@@ -390,6 +447,9 @@ class FavoriteMoviesCompanion extends UpdateCompanion<FavoriteMovy> {
     final map = <String, Expression>{};
     if (movieId.present) {
       map['movie_id'] = Variable<int>(movieId.value);
+    }
+    if (contentType.present) {
+      map['content_type'] = Variable<String>(contentType.value);
     }
     if (backdropPath.present) {
       map['backdrop_path'] = Variable<String>(backdropPath.value);
@@ -406,6 +466,9 @@ class FavoriteMoviesCompanion extends UpdateCompanion<FavoriteMovy> {
     if (voteAverage.present) {
       map['vote_average'] = Variable<double>(voteAverage.value);
     }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
     return map;
   }
 
@@ -413,11 +476,13 @@ class FavoriteMoviesCompanion extends UpdateCompanion<FavoriteMovy> {
   String toString() {
     return (StringBuffer('FavoriteMoviesCompanion(')
           ..write('movieId: $movieId, ')
+          ..write('contentType: $contentType, ')
           ..write('backdropPath: $backdropPath, ')
           ..write('originalTitle: $originalTitle, ')
           ..write('posterPath: $posterPath, ')
           ..write('title: $title, ')
-          ..write('voteAverage: $voteAverage')
+          ..write('voteAverage: $voteAverage, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -436,21 +501,25 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 
 typedef $$FavoriteMoviesTableCreateCompanionBuilder =
     FavoriteMoviesCompanion Function({
-      Value<int> movieId,
+      required int movieId,
+      Value<String> contentType,
       required String backdropPath,
       required String originalTitle,
       required String posterPath,
       required String title,
       Value<double> voteAverage,
+      Value<int> rowid,
     });
 typedef $$FavoriteMoviesTableUpdateCompanionBuilder =
     FavoriteMoviesCompanion Function({
       Value<int> movieId,
+      Value<String> contentType,
       Value<String> backdropPath,
       Value<String> originalTitle,
       Value<String> posterPath,
       Value<String> title,
       Value<double> voteAverage,
+      Value<int> rowid,
     });
 
 class $$FavoriteMoviesTableFilterComposer
@@ -464,6 +533,11 @@ class $$FavoriteMoviesTableFilterComposer
   });
   ColumnFilters<int> get movieId => $composableBuilder(
     column: $table.movieId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentType => $composableBuilder(
+    column: $table.contentType,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -507,6 +581,11 @@ class $$FavoriteMoviesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get backdropPath => $composableBuilder(
     column: $table.backdropPath,
     builder: (column) => ColumnOrderings(column),
@@ -544,6 +623,11 @@ class $$FavoriteMoviesTableAnnotationComposer
   });
   GeneratedColumn<int> get movieId =>
       $composableBuilder(column: $table.movieId, builder: (column) => column);
+
+  GeneratedColumn<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get backdropPath => $composableBuilder(
     column: $table.backdropPath,
@@ -603,34 +687,42 @@ class $$FavoriteMoviesTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> movieId = const Value.absent(),
+                Value<String> contentType = const Value.absent(),
                 Value<String> backdropPath = const Value.absent(),
                 Value<String> originalTitle = const Value.absent(),
                 Value<String> posterPath = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<double> voteAverage = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
               }) => FavoriteMoviesCompanion(
                 movieId: movieId,
+                contentType: contentType,
                 backdropPath: backdropPath,
                 originalTitle: originalTitle,
                 posterPath: posterPath,
                 title: title,
                 voteAverage: voteAverage,
+                rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                Value<int> movieId = const Value.absent(),
+                required int movieId,
+                Value<String> contentType = const Value.absent(),
                 required String backdropPath,
                 required String originalTitle,
                 required String posterPath,
                 required String title,
                 Value<double> voteAverage = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
               }) => FavoriteMoviesCompanion.insert(
                 movieId: movieId,
+                contentType: contentType,
                 backdropPath: backdropPath,
                 originalTitle: originalTitle,
                 posterPath: posterPath,
                 title: title,
                 voteAverage: voteAverage,
+                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(

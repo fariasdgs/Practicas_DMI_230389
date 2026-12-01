@@ -1,3 +1,4 @@
+import 'package:cinemapedia/domain/entities/content_type.dart';
 import 'package:cinemapedia/config/constants/enviroment.dart';
 import 'package:cinemapedia/domain/datasources/actors_datasource.dart';
 import 'package:cinemapedia/domain/entities/actor.dart';
@@ -21,7 +22,9 @@ class ActorMovieDbDatasource extends ActorsDatasource {
 
   @override
   Future<List<Actor>> getActorsByMovie(String movieId) async {
-    final response = await dio.get('/movie/$movieId/credits');
+    final response = await dio.get(
+      '${ContentType.tmdbDetailPath(movieId)}/credits',
+    );
 
     final castResponse = CreditsResponse.fromJson(response.data);
 

@@ -101,8 +101,7 @@ class _MoviesSlideshowState extends ConsumerState<MoviesSlideshow> {
                   color: colors.secondary,
                 ),
               ),
-              onTap: (index) =>
-                  context.push('/home/0/movie/${movies[index].id}'),
+              onTap: (index) => context.push(movies[index].detailLocation('0')),
               itemCount: movies.length,
               itemBuilder: (context, index) => _Slide(movie: movies[index]),
             ),

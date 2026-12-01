@@ -1,3 +1,4 @@
+import 'package:cinemapedia/domain/entities/content_type.dart';
 import 'package:cinemapedia/presentation/screens/settings/cinema_settings_screen.dart';
 
 import '../../presentation/account/account_screen.dart';
@@ -24,6 +25,12 @@ final appRouter = GoRouter(
         );
       },
       routes: [
+        GoRoute(
+          path: 'tv/:id',
+          builder: (context, state) => MovieScreen(
+            movieId: ContentType.series.catalogId(state.pathParameters['id']!),
+          ),
+        ),
         GoRoute(
           path: 'movie/:id',
           name: MovieScreen.name,

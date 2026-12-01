@@ -1,3 +1,4 @@
+import 'package:cinemapedia/presentation/providers/movies/content_type_provider.dart';
 import 'package:cinemapedia/presentation/providers/movies/movie_country_provider.dart';
 import 'package:cinemapedia/presentation/providers/movies/movies_providers.dart';
 import 'package:cinemapedia/presentation/widgets/movies/movies_mansory.dart';
@@ -10,6 +11,7 @@ class PopularView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final country = ref.watch(movieCountryProvider);
+    final type = ref.watch(contentTypeProvider);
     final state = ref.watch(popularMoviesProvider);
     final load = ref.read(popularMoviesProvider.notifier).loadNextPage;
     return SafeArea(
@@ -24,13 +26,16 @@ class PopularView extends ConsumerWidget {
                 }
                 return false;
               },
-              child: MovieMasonry(key: ValueKey(country), movies: state.movies),
+              child: MovieMasonry(
+                key: ValueKey((country, type)),
+                movies: state.movies,
+              ),
             ),
           ),
           if (state.isLoading) const LinearProgressIndicator(),
           if (state.error != null) Text(country.text('error')),
           if (state.movies.isEmpty && !state.hasMore)
-            Text(country.text('empty')),
+            Text(country.catalogText('empty', type)),
           if (state.hasMore && !state.isLoading)
             TextButton(
               onPressed: load,

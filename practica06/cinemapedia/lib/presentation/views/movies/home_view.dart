@@ -1,3 +1,4 @@
+import 'package:cinemapedia/presentation/providers/movies/content_type_provider.dart';
 import 'package:cinemapedia/presentation/providers/movies/movie_country_provider.dart';
 import 'package:cinemapedia/presentation/providers/movies/movies_providers.dart';
 import 'package:cinemapedia/presentation/providers/movies/movies_slideshow_provider.dart';
@@ -28,6 +29,10 @@ class _HomeViewState extends ConsumerState<HomeView> {
   @override
   Widget build(BuildContext context) {
     final country = ref.watch(movieCountryProvider);
+    final type = ref.watch(contentTypeProvider);
+    ref.listen(contentTypeProvider, (_, _) {
+      if (_scrollController.hasClients) _scrollController.jumpTo(0);
+    });
     ref.listen(movieCountryProvider, (_, _) {
       if (_scrollController.hasClients) _scrollController.jumpTo(0);
     });
@@ -66,7 +71,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    '${country.flag} ${country.name} · ${country.text('countryMovies')}',
+                    '${country.flag} ${country.name} · ${country.catalogText('countryMovies', type)}',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
@@ -74,7 +79,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
               if (lists.first.isLoading && lists.first.movies.isEmpty)
                 const SizedBox(height: 210, child: FullScreenLoader()),
               MoviesSlideshow(
-                key: ValueKey(country),
+                key: ValueKey((country, type)),
                 movies: ref.watch(moviesSlideshowProvider),
                 isActive: widget.isActive,
               ),
@@ -99,12 +104,12 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     lists[index].error == null)
                   Padding(
                     padding: const EdgeInsets.all(12),
-                    child: Text(country.text('empty')),
+                    child: Text(country.catalogText('empty', type)),
                   ),
                 MovieHorizontalListview(
-                  key: ValueKey('${country.code}-$index'),
+                  key: ValueKey((country, type, index)),
                   movies: lists[index].movies,
-                  title: country.text(titles[index]),
+                  title: country.catalogText(titles[index], type),
                   loadNextPage: () =>
                       ref.read(providers[index].notifier).loadNextPage(),
                 ),

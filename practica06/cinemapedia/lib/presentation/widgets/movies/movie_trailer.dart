@@ -1,3 +1,4 @@
+import 'package:cinemapedia/domain/entities/content_type.dart';
 import 'package:cinemapedia/domain/entities/movie_trailer.dart';
 import 'package:cinemapedia/presentation/providers/movies/movie_country_provider.dart';
 import 'package:cinemapedia/presentation/providers/movies/movie_info_provider.dart';
@@ -41,7 +42,12 @@ class MovieTrailerSection extends ConsumerWidget {
               ],
             ),
             data: (video) => video == null
-                ? Text(country.text('noTrailer'))
+                ? Text(
+                    country.catalogText(
+                      'noTrailer',
+                      ContentType.typeOf(movieId),
+                    ),
+                  )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

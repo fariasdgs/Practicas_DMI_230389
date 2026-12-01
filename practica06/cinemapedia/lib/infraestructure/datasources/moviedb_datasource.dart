@@ -1,3 +1,4 @@
+import 'package:cinemapedia/domain/entities/content_type.dart';
 import 'package:cinemapedia/infraestructure/models/moviedb/movie_details.dart';
 import 'package:dio/dio.dart';
 import 'package:cinemapedia/config/constants/movie_country.dart';
@@ -13,9 +14,14 @@ import 'package:cinemapedia/domain/entities/movie_trailer.dart';
 class MoviedbDatasource extends MoviesDatasource {
   final MovieCountry country;
   final Dio dio;
+  final ContentType contentType;
+  bool get _showsSeries => contentType == ContentType.series;
 
-  MoviedbDatasource({this.country = MovieCountry.mexico, Dio? client})
-    : dio = client ?? Dio() {
+  MoviedbDatasource({
+    this.country = MovieCountry.mexico,
+    this.contentType = ContentType.movie,
+    Dio? client,
+  }) : dio = client ?? Dio() {
     dio.options.baseUrl = 'https://api.themoviedb.org/3';
     dio.options.connectTimeout = const Duration(seconds: 15);
     dio.options.receiveTimeout = const Duration(seconds: 15);
@@ -30,7 +36,7 @@ class MoviedbDatasource extends MoviesDatasource {
   Future<List<MovieTrailer>> getVideos(String movieId) async {
     Future<List<MovieTrailer>> fetchVideos(String language) async {
       final response = await dio.get(
-        '/movie/$movieId/videos',
+        '${ContentType.tmdbDetailPath(movieId)}/videos',
         queryParameters: {'language': language},
       );
       final videos =
@@ -81,7 +87,18 @@ class MoviedbDatasource extends MoviesDatasource {
   // Certifications are country-specific; never substitute another country's rating.
   @override
   Future<String?> getCertification(String movieId) async {
-    final response = await dio.get('/movie/$movieId/release_dates');
+    final path = ContentType.tmdbDetailPath(movieId);
+    if (ContentType.typeOf(movieId) == ContentType.series) {
+      final response = await dio.get('$path/content_ratings');
+      for (final item in response.data['results'] as List<dynamic>? ?? []) {
+        if (item['iso_3166_1'] == country.code) {
+          final rating = (item['rating'] as String? ?? '').trim();
+          if (rating.isNotEmpty) return rating;
+        }
+      }
+      return null;
+    }
+    final response = await dio.get('$path/release_dates');
     final results = response.data['results'] as List<dynamic>? ?? [];
     for (final result in results) {
       if (result['iso_3166_1'] != country.code) continue;
@@ -144,6 +161,13 @@ class MoviedbDatasource extends MoviesDatasource {
         // Keep the regional results available if the fallback request fails.
       }
     }
+    if (path.split('/').contains('tv')) {
+      return results
+          .cast<Map<String, dynamic>>()
+          .where((item) => (item['poster_path'] as String? ?? '').isNotEmpty)
+          .map(MovieMapper.tvToEntity)
+          .toList();
+    }
     return _jsonToMovies(localized);
   }
 
@@ -153,45 +177,67 @@ class MoviedbDatasource extends MoviesDatasource {
   @override
   Future<List<Movie>> getMoviesByCountry({int page = 1}) async {
     return _getMovies(
-      '/discover/movie',
+      '/discover/${contentType.tmdbPath}',
       query: {
         'page': page,
         'with_origin_country': country.code,
         'sort_by': 'popularity.desc',
         'include_adult': false,
-        'include_video': false,
+        if (!_showsSeries) 'include_video': false,
       },
     );
   }
 
   @override
   Future<List<Movie>> getNowPlaying({int page = 1}) async {
-    return _getMovies('/movie/now_playing', query: {'page': page});
+    return _getMovies(
+      _showsSeries ? '/tv/on_the_air' : '/movie/now_playing',
+      query: {'page': page},
+    );
   }
 
   @override
   Future<List<Movie>> getPopular({int page = 1}) async {
-    return _getMovies('/movie/popular', query: {'page': page});
+    return _getMovies(
+      '/${contentType.tmdbPath}/popular',
+      query: {'page': page},
+    );
   }
 
   @override
   Future<List<Movie>> getTopRated({int page = 1}) async {
-    return _getMovies('/movie/top_rated', query: {'page': page});
+    return _getMovies(
+      '/${contentType.tmdbPath}/top_rated',
+      query: {'page': page},
+    );
   }
 
   @override
   Future<List<Movie>> getUpcoming({int page = 1}) async {
-    return _getMovies('/movie/upcoming', query: {'page': page});
+    if (!_showsSeries) {
+      return _getMovies('/movie/upcoming', query: {'page': page});
+    }
+    final now = DateTime.now();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    return _getMovies(
+      '/discover/tv',
+      query: {
+        'page': page,
+        'first_air_date.gte': tomorrow.toIso8601String().split('T').first,
+        'sort_by': 'first_air_date.asc',
+        'include_adult': false,
+      },
+    );
   }
 
   @override
   Future<List<Movie>> getSimilarMovies(String movieId) async {
-    return _getMovies('/movie/$movieId/similar');
+    return _getMovies('${ContentType.tmdbDetailPath(movieId)}/similar');
   }
 
   @override
   Future<Movie> getMovieById(String id) async {
-    final path = '/movie/$id';
+    final path = ContentType.tmdbDetailPath(id);
     final response = await dio.get<Map<String, dynamic>>(path);
     final localized = response.data!;
     if (country.languageCode != 'en' && _hasMissingOverview(localized)) {
@@ -205,12 +251,18 @@ class MoviedbDatasource extends MoviesDatasource {
         // A missing translation should not prevent opening a movie.
       }
     }
+    if (ContentType.typeOf(id) == ContentType.series) {
+      return MovieMapper.tvToEntity(localized);
+    }
     return MovieMapper.movieDetailsToEntity(MovieDetails.fromJson(localized));
   }
 
   @override
   Future<List<Movie>> searchMovies(String query) async {
     if (query.isEmpty) return [];
-    return _getMovies('/search/movie', query: {'query': query});
+    return _getMovies(
+      '/search/${contentType.tmdbPath}',
+      query: {'query': query},
+    );
   }
 }
