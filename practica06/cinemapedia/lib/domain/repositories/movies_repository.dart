@@ -12,6 +12,8 @@ abstract class MoviesRepository {
 
   Future<String?> getCertification(String movieId);
 
+  Future<List<Movie>> getSimilarMovies(String movieId);
+
   Future<Movie> getMovieById(String id);
   Future<List<Movie>> searchMovies(String query);
 }

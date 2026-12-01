@@ -42,7 +42,7 @@ class MovieDetails {
   final String posterPath;
   final List<ProductionCompany> productionCompanies;
   final List<ProductionCountry> productionCountries;
-  final DateTime releaseDate;
+  final DateTime? releaseDate;
   final int revenue;
   final int runtime;
   final List<SpokenLanguage> spokenLanguages;
@@ -61,21 +61,21 @@ class MovieDetails {
         : BelongsToCollection.fromJson(json["belongs_to_collection"]),
     budget: json["budget"],
     genres: List<Genre>.from(json["genres"].map((x) => Genre.fromJson(x))),
-    homepage: json["homepage"],
+    homepage: json["homepage"] ?? "",
     id: json["id"],
-    imdbId: json["imdb_id"],
+    imdbId: json["imdb_id"] ?? "",
     originalLanguage: json["original_language"],
     originalTitle: json["original_title"],
     overview: json["overview"],
     popularity: json["popularity"]?.toDouble(),
-    posterPath: json["poster_path"],
+    posterPath: json["poster_path"] ?? "",
     productionCompanies: List<ProductionCompany>.from(
       json["production_companies"].map((x) => ProductionCompany.fromJson(x)),
     ),
     productionCountries: List<ProductionCountry>.from(
       json["production_countries"].map((x) => ProductionCountry.fromJson(x)),
     ),
-    releaseDate: DateTime.parse(json["release_date"]),
+    releaseDate: DateTime.tryParse(json["release_date"] ?? ""),
     revenue: json["revenue"],
     runtime: json["runtime"],
     spokenLanguages: List<SpokenLanguage>.from(
@@ -109,8 +109,7 @@ class MovieDetails {
     "production_countries": List<dynamic>.from(
       productionCountries.map((x) => x.toJson()),
     ),
-    "release_date":
-        "${releaseDate.year.toString().padLeft(4, '0')}-${releaseDate.month.toString().padLeft(2, '0')}-${releaseDate.day.toString().padLeft(2, '0')}",
+    "release_date": releaseDate?.toIso8601String().split('T').first,
     "revenue": revenue,
     "runtime": runtime,
     "spoken_languages": List<dynamic>.from(

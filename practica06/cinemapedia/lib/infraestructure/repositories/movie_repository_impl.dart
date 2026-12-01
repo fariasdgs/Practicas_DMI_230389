@@ -40,6 +40,10 @@ class MovieRepositoryImpl extends MoviesRepository {
       datasource.getCertification(movieId);
 
   @override
+  Future<List<Movie>> getSimilarMovies(String movieId) =>
+      datasource.getSimilarMovies(movieId);
+
+  @override
   Future<Movie> getMovieById(String id) {
     return datasource.getMovieById(id);
   }

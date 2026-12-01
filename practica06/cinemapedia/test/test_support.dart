@@ -52,6 +52,10 @@ class FakeMoviesRepository extends MoviesRepository {
   @override
   Future<List<Movie>> getTopRated({int page = 1}) => _get(page);
   @override
+  Future<List<Movie>> getSimilarMovies(String movieId) async =>
+      movies.where((movie) => movie.id.toString() != movieId).toList();
+
+  @override
   Future<Movie> getMovieById(String id) async => movies.first;
   @override
   Future<List<Movie>> searchMovies(String query) async => movies;

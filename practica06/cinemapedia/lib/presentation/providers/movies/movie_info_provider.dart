@@ -14,6 +14,13 @@ final movieCertificationProvider = FutureProvider.family((ref, String movieId) {
   return ref.watch(movieRepositoryProvider).getCertification(movieId);
 });
 
+final similarMoviesProvider = FutureProvider.autoDispose.family((
+  ref,
+  String movieId,
+) {
+  return ref.watch(movieRepositoryProvider).getSimilarMovies(movieId);
+});
+
 final movieTrailerProvider = FutureProvider.autoDispose.family((
   ref,
   String movieId,
