@@ -16,7 +16,7 @@ flutter run
 - **Inicio** reúne el carrusel y las listas temáticas. Las flechas avanzan y retroceden, y el doble toque lleva al principio o al final del carrusel.
 - **Populares** muestra el catálogo en cuadrícula. Las listas cargan la página siguiente al acercarte al final.
 - **Favoritos** conserva las películas y series guardadas en listas separadas. Si la lista está vacía, puedes abrir la búsqueda desde la misma pestaña.
-- Abre el menú con el botón de la izquierda o deslizando desde el borde. En **Configuración → Contenido** puedes elegir Películas o Series. La app recuerda tu selección.
+- Abre el menú con el botón de la izquierda o deslizando desde el borde. **Series** aparece justo debajo de **Inicio**. Para volver al catálogo de películas, elige **Inicio** desde ese menú. La app recuerda tu selección.
 
 ## Países e idiomas
 
