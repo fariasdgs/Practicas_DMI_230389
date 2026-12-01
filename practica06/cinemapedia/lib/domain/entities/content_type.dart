@@ -1,11 +1,10 @@
 enum ContentType {
-  movie('movie', 'movies'),
-  series('tv', 'series');
+  movie('movie'),
+  series('tv');
 
-  const ContentType(this.tmdbPath, this.labelKey);
+  const ContentType(this.tmdbPath);
 
   final String tmdbPath;
-  final String labelKey;
 
   String catalogId(String id) => this == series ? 'tv/$id' : id;
 

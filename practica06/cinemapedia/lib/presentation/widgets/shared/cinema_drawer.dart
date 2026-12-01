@@ -1,4 +1,6 @@
 import 'package:cinemapedia/config/constants/movie_country.dart';
+import 'package:cinemapedia/domain/entities/content_type.dart';
+import 'package:cinemapedia/presentation/providers/movies/content_type_provider.dart';
 import 'package:cinemapedia/presentation/providers/movies/movie_country_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +13,13 @@ class CinemaDrawer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(movieCountryProvider);
+    final content = ref.watch(contentTypeProvider);
+    const destinations = [
+      ('home', Icons.home_outlined, 0, ContentType.movie),
+      ('series', Icons.tv_outlined, 0, ContentType.series),
+      ('popular', Icons.category_outlined, 1, null),
+      ('favorites', Icons.favorite_border, 2, null),
+    ];
     return Drawer(
       child: SafeArea(
         child: ListView(
@@ -34,20 +43,16 @@ class CinemaDrawer extends ConsumerWidget {
                 ],
               ),
             ),
-            for (var index = 0; index < 3; index++)
+            for (final (label, icon, index, type) in destinations)
               ListTile(
-                leading: Icon(
-                  [
-                    Icons.home_outlined,
-                    Icons.category_outlined,
-                    Icons.favorite_border,
-                  ][index],
-                ),
-                title: Text(
-                  selected.text(['home', 'popular', 'favorites'][index]),
-                ),
-                selected: currentIndex == index,
+                leading: Icon(icon),
+                title: Text(selected.text(label)),
+                selected:
+                    currentIndex == index && (type == null || type == content),
                 onTap: () {
+                  if (type != null) {
+                    ref.read(contentTypeProvider.notifier).state = type;
+                  }
                   Navigator.of(context).pop();
                   if (currentIndex != index) context.go('/home/$index');
                 },
