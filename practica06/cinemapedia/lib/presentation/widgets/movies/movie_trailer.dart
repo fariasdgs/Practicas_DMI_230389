@@ -34,8 +34,7 @@ class MovieTrailerSection extends ConsumerWidget {
               children: [
                 Text(country.text('trailerError')),
                 TextButton.icon(
-                  onPressed: () =>
-                      ref.invalidate(movieTrailerProvider(movieId)),
+                  onPressed: () => ref.invalidate(movieVideosProvider(movieId)),
                   icon: const Icon(Icons.refresh),
                   label: Text(country.text('retry')),
                 ),
@@ -92,6 +91,37 @@ class MovieTrailerSection extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class AdditionalMovieVideos extends ConsumerWidget {
+  final String movieId;
+  const AdditionalMovieVideos({super.key, required this.movieId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final videos = ref.watch(movieVideosProvider(movieId)).asData?.value ?? [];
+    final primary = videos.where((video) => video.isTrailer).firstOrNull;
+    final others = videos.where((video) => video.videoId != primary?.videoId);
+    if (others.isEmpty) return const SizedBox.shrink();
+    final country = ref.watch(movieCountryProvider);
+    return ExpansionTile(
+      title: Text(country.text('videos')),
+      children: [
+        for (final video in others)
+          ExpansionTile(
+            key: ValueKey(video.videoId),
+            title: Text(video.title.isEmpty ? 'YouTube' : video.title),
+            children: [
+              _TrailerPlayer(
+                trailer: video,
+                language: country.languageCode,
+                playLabel: country.text('playVideo'),
+              ),
+            ],
+          ),
+      ],
     );
   }
 }
