@@ -25,6 +25,16 @@ enum MovieCountry {
 
   String get languageCode => language.split('-').first;
 
+  String get languageName => const {
+    'es': 'Español',
+    'en': 'English',
+    'de': 'Deutsch',
+    'pt': 'Português',
+    'ja': '日本語',
+    'zh': '中文',
+    'ar': 'العربية',
+  }[languageCode]!;
+
   String text(String key) =>
       _translations[languageCode]?[key] ?? _translations['en']![key] ?? key;
 

@@ -68,6 +68,14 @@ class CinemaDrawer extends ConsumerWidget {
                 context.push('/cuenta');
               },
             ),
+            ListTile(
+              leading: const Icon(Icons.settings_outlined),
+              title: Text(selected.text('settings')),
+              onTap: () {
+                Navigator.of(context).pop();
+                context.push('/configuracion');
+              },
+            ),
             const Divider(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
