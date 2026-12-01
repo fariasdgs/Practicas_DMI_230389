@@ -32,8 +32,8 @@ class MovieRepositoryImpl extends MoviesRepository {
   }
 
   @override
-  Future<MovieTrailer?> getTrailer(String movieId) =>
-      datasource.getTrailer(movieId);
+  Future<List<MovieTrailer>> getVideos(String movieId) =>
+      datasource.getVideos(movieId);
 
   @override
   Future<String?> getCertification(String movieId) =>

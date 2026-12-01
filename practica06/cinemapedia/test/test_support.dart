@@ -60,11 +60,13 @@ class FakeMoviesRepository extends MoviesRepository {
   @override
   Future<List<Movie>> searchMovies(String query) async => movies;
   @override
-  Future<MovieTrailer?> getTrailer(String movieId) async => const MovieTrailer(
-    videoId: 'abcdefghijk',
-    title: 'Tráiler de prueba',
-    language: 'es',
-  );
+  Future<List<MovieTrailer>> getVideos(String movieId) async => const [
+    MovieTrailer(
+      videoId: 'abcdefghijk',
+      title: 'Tráiler de prueba',
+      language: 'es',
+    ),
+  ];
   @override
   Future<String?> getCertification(String movieId) async =>
       country == MovieCountry.mexico

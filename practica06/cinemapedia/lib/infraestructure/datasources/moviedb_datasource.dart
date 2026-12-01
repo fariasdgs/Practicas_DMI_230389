@@ -27,8 +27,8 @@ class MoviedbDatasource extends MoviesDatasource {
   }
 
   @override
-  Future<MovieTrailer?> getTrailer(String movieId) async {
-    Future<MovieTrailer?> findTrailer(String language) async {
+  Future<List<MovieTrailer>> getVideos(String movieId) async {
+    Future<List<MovieTrailer>> fetchVideos(String language) async {
       final response = await dio.get(
         '/movie/$movieId/videos',
         queryParameters: {'language': language},
@@ -38,7 +38,6 @@ class MoviedbDatasource extends MoviesDatasource {
               .where(
                 (video) =>
                     video['site'] == 'YouTube' &&
-                    video['type'] == 'Trailer' &&
                     RegExp(r'^[A-Za-z0-9_-]{11}$')
                         .hasMatch(video['key'] as String? ?? ''),
               )
@@ -56,18 +55,27 @@ class MoviedbDatasource extends MoviesDatasource {
             DateTime(1970);
         return second.compareTo(first);
       });
-      if (videos.isEmpty) return null;
-      final video = videos.first;
-      return MovieTrailer(
-        videoId: video['key'],
-        title: video['name'] as String? ?? '',
-        language: video['iso_639_1'] as String? ?? language.split('-').first,
-      );
+      final seen = <String>{};
+      return [
+        for (final video in videos)
+          if (seen.add(video['key'] as String))
+            MovieTrailer(
+              videoId: video['key'],
+              title: video['name'] as String? ?? '',
+              language:
+                  video['iso_639_1'] as String? ?? language.split('-').first,
+              isTrailer: video['type'] == 'Trailer',
+            ),
+      ];
     }
 
-    final local = await findTrailer(country.language);
-    if (local != null || country.languageCode == 'en') return local;
-    return findTrailer('en-US');
+    final local = await fetchVideos(country.language);
+    if (country.languageCode == 'en' || local.any((video) => video.isTrailer)) {
+      return local;
+    }
+    final english = await fetchVideos('en-US');
+    final seen = local.map((video) => video.videoId).toSet();
+    return [...local, ...english.where((video) => seen.add(video.videoId))];
   }
 
   // Certifications are country-specific; never substitute another country's rating.
