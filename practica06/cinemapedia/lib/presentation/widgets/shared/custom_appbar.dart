@@ -35,11 +35,18 @@ class CustomAppbar extends ConsumerWidget {
               ),
               const SizedBox(width: 5),
               Expanded(
-                child: Text(
-                  'Cinemapedia',
-                  style: titleStyle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                child: LayoutBuilder(
+                  builder: (context, constraints) => FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      constraints.maxWidth < 180
+                          ? 'CINEMAPEDIA -\n230389'
+                          : 'CINEMAPEDIA - 230389',
+                      semanticsLabel: 'CINEMAPEDIA - 230389',
+                      style: titleStyle,
+                    ),
+                  ),
                 ),
               ),
               const CountrySelector(),
