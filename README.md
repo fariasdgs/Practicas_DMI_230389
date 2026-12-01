@@ -20,8 +20,9 @@ Proyecto académico para explorar películas, consultar su ficha y guardar favor
 | 2.  | [Mi Primer Aplicación Móvil con Flutter](Practica02/hello_world_app/) | Codificar la app móvil en el framework de Flutter manejando Stateless y Stateful Widgets                                            | 20          | 🟢 Concluida |
 | 3.  | [Yes No App](Practica03/yes_no_app/)                                  | Crear una app que responda preguntas con respuestas automáticas Yes/No/Maybe                                                        | 30          | 🟢 Concluida |
 | 4.  | [Tikitoki App](Practica04/tikitoki/)                                  | El alumno creará una app de reproducción de videos verticales con el uso de Provider y tematización temporal de Halloween y Navidad | 30          | 🟢 Concluida |
-| 5. | [Widgets App](Practica05/widgets_app/) | Explorar controles, tarjetas, animaciones, desplazamiento infinito y cambios de tema en Flutter. | — | Desarrollada |
+| 5.  | [Widgets App](Practica05/widgets_app/)                                | Crear un catálogo de widgets de Flutter con navegación por go_router y estado global (contador y tema) con Riverpod                 | 40          | 🟢 Concluida |
 | Proyecto integrador | [Cinemapedia](practica06/cinemapedia/) | Catálogo regional, favoritos, tráileres, notificaciones y autenticación. Contenidos hasta la sección 26. | — | Verificado en simulador |
+| PDF | [Manual Móvil Integral](ManualDMI/MANUAL_MOVIL_INTEGRAL_230389.pdf)   | Manual de referencia de la asignatura de Desarrollo Móvil Integral                                                                  | —           | Disponible   |
 
 ## Ejecutar Cinemapedia
 
@@ -38,3 +39,16 @@ Proyecto académico para explorar películas, consultar su ficha y guardar favor
 **Mi cuenta** requiere que la API local esté en ejecución. Para verificar el envío de notificaciones push reales, hace falta configurar Firebase para la app y APNs en iOS. El aviso local se puede probar en el simulador desde **Menú → Notificaciones**. [Configuración técnica de Cinemapedia](practica06/cinemapedia/README.md)
 
 La versión se compiló para el simulador de iOS. Se verificaron el aviso local y el flujo de autenticación del backend con PostgreSQL. El análisis de Flutter y las 22 pruebas pasaron.
+
+## Diagramas interactivos · Archify
+
+- [Práctica 05 · Widgets App](https://fariasdgs.github.io/Practicas_DMI_230389/practica05/)
+
+- [Práctica 03 · Yes No App](https://fariasdgs.github.io/Practicas_DMI_230389/practica03/)
+- [Práctica 02 · Contador](https://fariasdgs.github.io/Practicas_DMI_230389/practica02/)
+
+- [Práctica 04 · Tikitoki](https://fariasdgs.github.io/Practicas_DMI_230389/practica04/)
+- [Tikitoki · Arquitectura actual](https://fariasdgs.github.io/Practicas_DMI_230389/practica04/arquitectura.html)
+- [Tikitoki · Clean Architecture](https://fariasdgs.github.io/Practicas_DMI_230389/practica04/clean-architecture.html)
+
+GitHub Pages publica la carpeta `docs/` de `main`. La portada también muestra la arquitectura actual de la práctica 03.

@@ -12,9 +12,13 @@ abstract class MoviesDatasource {
 
   Future<List<Movie>> getTopRated({int page = 1});
 
-  Future<MovieTrailer?> getTrailer(String movieId);
+  Future<List<MovieTrailer>> getVideos(String movieId);
+  Future<MovieTrailer?> getTrailer(String movieId) async =>
+      (await getVideos(movieId)).where((video) => video.isTrailer).firstOrNull;
 
   Future<String?> getCertification(String movieId);
+
+  Future<List<Movie>> getSimilarMovies(String movieId);
 
   Future<Movie> getMovieById(String id);
 

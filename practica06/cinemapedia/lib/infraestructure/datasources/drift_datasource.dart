@@ -46,7 +46,7 @@ class DriftDatasource extends LocalStorageDatasource {
             overview: '',
             popularity: 0,
             posterPath: row.posterPath,
-            releaseDate: DateTime.now(),
+            releaseDate: null,
             title: row.title,
             video: false,
             voteAverage: row.voteAverage,

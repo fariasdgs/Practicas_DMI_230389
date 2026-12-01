@@ -8,7 +8,7 @@ class ThemeChangerScreen extends ConsumerWidget {
   const ThemeChangerScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, ref) {
     final isDarkmode = ref.watch(themeNotifierProvider).isDarkmode;
 
     return Scaffold(
@@ -36,7 +36,7 @@ class _ThemeChangerView extends ConsumerWidget {
   const _ThemeChangerView();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, ref) {
     final List<Color> colors = ref.watch(colorListProvider);
     final int selectedColor = ref.watch(themeNotifierProvider).selectedColor;
     // final int selectedColor = ref.watch( selectedColorProvider );
@@ -44,16 +44,15 @@ class _ThemeChangerView extends ConsumerWidget {
     return RadioGroup<int>(
       groupValue: selectedColor,
       onChanged: (value) {
-        if (value != null) {
-          ref.read(themeNotifierProvider.notifier).changeColorIndex(value);
-        }
+        if (value == null) return;
+        ref.read(themeNotifierProvider.notifier).changeColorIndex(value);
       },
       child: ListView.builder(
         itemCount: colors.length,
         itemBuilder: (context, index) {
           final Color color = colors[index];
 
-          return RadioListTile(
+          return RadioListTile<int>(
             title: Text('Este color', style: TextStyle(color: color)),
             subtitle: Text('${color.toARGB32()}'),
             activeColor: color,

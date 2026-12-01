@@ -1,3 +1,4 @@
+import 'package:cinemapedia/presentation/views/movies/popular_view.dart';
 import 'package:flutter/material.dart';
 import 'package:cinemapedia/presentation/widgets/shared/cinema_drawer.dart';
 
@@ -12,7 +13,7 @@ class HomeScreen extends StatelessWidget {
 
   List<Widget> get viewRoutes => <Widget>[
     HomeView(isActive: pageIndex == 0),
-    const SizedBox(), // <--- categorias View
+    const PopularView(),
     const FavoritesView(),
   ];
 

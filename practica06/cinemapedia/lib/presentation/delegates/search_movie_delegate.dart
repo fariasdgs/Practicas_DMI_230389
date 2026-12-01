@@ -6,6 +6,7 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
   final MovieCountry country;
   final List<Movie> initialMovies;
   final Future<List<Movie>> Function(String) searchMovies;
+  int _revision = 0;
   String? _lastQuery;
   Future<List<Movie>>? _results;
 
@@ -33,9 +34,17 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
     if (_lastQuery != query) {
       _lastQuery = query;
       final currentQuery = query;
+      final revision = ++_revision;
       _results = currentQuery.trim().isEmpty
           ? Future.value(initialMovies)
-          : Future<List<Movie>>(() => searchMovies(currentQuery));
+          : Future<List<Movie>>.delayed(const Duration(milliseconds: 350), () {
+              if (!context.mounted ||
+                  revision != _revision ||
+                  ModalRoute.of(context)?.isCurrent != true) {
+                return <Movie>[];
+              }
+              return searchMovies(currentQuery);
+            });
     }
     return FutureBuilder<List<Movie>>(
       future: _results,

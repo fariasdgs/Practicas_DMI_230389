@@ -28,6 +28,9 @@ enum MovieCountry {
 
   static const _translations = {
     'en': {
+      'videos': 'More videos',
+      'playVideo': 'Play video',
+      'similar': 'Similar movies',
       'starsRating': 'Rating',
       'noVotes': 'No votes yet',
       'trailer': 'Trailer',
@@ -84,6 +87,9 @@ enum MovieCountry {
       'loading': 'Loading',
     },
     'es': {
+      'videos': 'Más videos',
+      'playVideo': 'Reproducir video',
+      'similar': 'Películas similares',
       'starsRating': 'Calificación',
       'noVotes': 'Sin votos todavía',
       'trailer': 'Tráiler',
@@ -140,6 +146,9 @@ enum MovieCountry {
       'loading': 'Cargando',
     },
     'de': {
+      'videos': 'Weitere Videos',
+      'playVideo': 'Video abspielen',
+      'similar': 'Ähnliche Filme',
       'starsRating': 'Bewertung',
       'noVotes': 'Noch keine Stimmen',
       'trailer': 'Trailer',
@@ -196,6 +205,9 @@ enum MovieCountry {
       'loading': 'Wird geladen',
     },
     'pt': {
+      'videos': 'Mais vídeos',
+      'playVideo': 'Reproduzir vídeo',
+      'similar': 'Filmes semelhantes',
       'starsRating': 'Avaliação',
       'noVotes': 'Ainda sem votos',
       'trailer': 'Trailer',
@@ -253,6 +265,9 @@ enum MovieCountry {
       'loading': 'Carregando',
     },
     'ja': {
+      'videos': 'その他の動画',
+      'playVideo': '動画を再生',
+      'similar': '似ている映画',
       'starsRating': '評価',
       'noVotes': 'まだ投票はありません',
       'trailer': '予告編',

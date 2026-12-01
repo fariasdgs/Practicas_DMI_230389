@@ -89,32 +89,34 @@ class _Slide extends StatelessWidget {
           //* Imagen
           SizedBox(
             width: 150,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: Image.network(
-                movie.posterPath,
-                fit: BoxFit.cover,
-                width: 150,
-                height: 220,
-                errorBuilder: (_, _, _) => const SizedBox(
+            child: GestureDetector(
+              onTap: () => context.push(
+                '/home/${GoRouterState.of(context).pathParameters['page'] ?? '0'}/movie/${movie.id}',
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Image.network(
+                  movie.posterPath,
+                  fit: BoxFit.cover,
                   width: 150,
                   height: 220,
-                  child: Icon(Icons.movie_outlined),
+                  errorBuilder: (_, _, _) => const SizedBox(
+                    width: 150,
+                    height: 220,
+                    child: Icon(Icons.movie_outlined),
+                  ),
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress != null) {
+                      return const Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: Center(
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      );
+                    }
+                    return FadeIn(child: child);
+                  },
                 ),
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress != null) {
-                    return const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Center(
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    );
-                  }
-                  return GestureDetector(
-                    onTap: () => context.push('/home/0/movie/${movie.id}'),
-                    child: FadeIn(child: child),
-                  );
-                },
               ),
             ),
           ),
@@ -135,7 +137,7 @@ class _Slide extends StatelessWidget {
                 Icon(Icons.star_half_outlined, color: Colors.yellow.shade800),
                 const SizedBox(width: 3),
                 Text(
-                  '${movie.voteAverage}',
+                  movie.voteAverage.toStringAsFixed(1),
                   style: textStyles.bodyMedium?.copyWith(
                     color: Colors.yellow.shade800,
                   ),

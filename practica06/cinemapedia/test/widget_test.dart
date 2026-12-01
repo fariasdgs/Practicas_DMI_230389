@@ -1,3 +1,4 @@
+import 'package:cinemapedia/presentation/widgets/movies/movie_posterlink.dart';
 import 'package:card_swiper/card_swiper.dart';
 import 'package:cinemapedia/main.dart';
 import 'package:cinemapedia/domain/entities/movie_trailer.dart';
@@ -45,6 +46,13 @@ class MemoryStorage extends LocalStorageDatasource {
 }
 
 class CountingRepository extends FakeMoviesRepository {
+  final queries = <String>[];
+  @override
+  Future<List<Movie>> searchMovies(String query) {
+    queries.add(query);
+    return super.searchMovies(query);
+  }
+
   int nowPlayingRequests = 0;
   CountingRepository() : super(MovieCountry.mexico);
   @override
@@ -456,6 +464,104 @@ void main() {
       await unmount(tester);
     },
   );
+
+  testWidgets('Search only requests the final text after rapid edits', (
+    tester,
+  ) async {
+    final repository = CountingRepository();
+    final router = routerForTest();
+    addTearDown(router.dispose);
+    await tester.pumpWidget(app(router, repository: repository));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.pumpAndSettle();
+    for (final text in ['sol', 'solar', 'sol']) {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    expect(repository.queries, isEmpty);
+    await tester.pumpAndSettle();
+    expect(repository.queries, ['sol']);
+    await unmount(tester);
+  });
+
+  testWidgets(
+    'Categories opens a popular movie and keeps its tab for similar titles',
+    (tester) async {
+      final router = routerForTest(location: '/home/1');
+      addTearDown(router.dispose);
+      await tester.pumpWidget(app(router));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(MoviePosterLink).first);
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, '/home/1/movie/1');
+      final section = find.byWidgetPredicate(
+        (widget) =>
+            widget is MovieHorizontalListview &&
+            widget.title == 'Películas similares',
+      );
+      await tester.ensureVisible(section);
+      await tester.pumpAndSettle();
+      final poster = find
+          .descendant(of: section, matching: find.byType(Image))
+          .first;
+      await tester.tap(poster);
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, '/home/1/movie/2');
+      router.pop();
+      await tester.pumpAndSettle();
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, '/home/1');
+      expect(find.byType(MoviePosterLink), findsWidgets);
+      await unmount(tester);
+    },
+  );
+
+  testWidgets('A local clip can be opened even when no trailer exists', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          movieVideosProvider('7').overrideWith(
+            (_) async => const [
+              MovieTrailer(
+                videoId: 'clipclip123',
+                title: 'Entrevista',
+                language: 'es',
+                isTrailer: false,
+              ),
+            ],
+          ),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  MovieTrailerSection(movieId: '7'),
+                  AdditionalMovieVideos(movieId: '7'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('No hay tráiler disponible para esta película.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Más videos'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Entrevista'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reproducir video'), findsOneWidget);
+    await unmount(tester);
+  });
 
   testWidgets('Invalid tab parameters do not crash navigation', (tester) async {
     for (final location in ['/home/invalid', '/home/99', '/home/-2']) {
