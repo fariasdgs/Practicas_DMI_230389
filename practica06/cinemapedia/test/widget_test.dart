@@ -1,3 +1,5 @@
+import 'package:cinemapedia/config/constants/cinema_preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cinemapedia/presentation/widgets/movies/movie_posterlink.dart';
 import 'package:card_swiper/card_swiper.dart';
 import 'package:cinemapedia/main.dart';
@@ -287,14 +289,19 @@ void main() {
         expect(find.text(country.text('home')), findsOneWidget);
         expect(tester.takeException(), isNull, reason: country.code);
       }
-      await tester.tap(find.text('Favorites'));
+      await tester.tap(find.text(MovieCountry.values.last.text('favorites')));
       await tester.pumpAndSettle();
       expect(storage.favorites.containsKey(99), isTrue);
-      expect(find.text('You have no favorite movies'), findsNothing);
-      await tester.tap(find.text('Home'));
+      expect(
+        find.text(MovieCountry.values.last.text('emptyFavorites')),
+        findsNothing,
+      );
+      await tester.tap(find.text(MovieCountry.values.last.text('home')));
       await tester.pumpAndSettle();
       expect(
-        find.text('🇦🇺 Australia · Movies from this country'),
+        find.text(
+          '${MovieCountry.values.last.flag} ${MovieCountry.values.last.name} · ${MovieCountry.values.last.text('countryMovies')}',
+        ),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
@@ -566,6 +573,48 @@ void main() {
     await tester.tap(find.text('Entrevista'));
     await tester.pumpAndSettle();
     expect(find.text('Reproducir video'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('Language chosen in Settings survives a new app session', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    Widget buildApp() => ProviderScope(
+      overrides: [
+        cinemaPreferencesProvider.overrideWithValue(preferences),
+        movieRepositoryProvider.overrideWith(
+          (ref) => FakeMoviesRepository(ref.watch(movieCountryProvider)),
+        ),
+        actorsRepositoryProvider.overrideWithValue(FakeActorsRepository()),
+        localStorageProvider.overrideWithValue(MemoryStorage()),
+      ],
+      child: const MainApp(),
+    );
+
+    appRouter.go('/home/0');
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Configuración'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('العربية'), 150);
+    await tester.tap(find.text('العربية'));
+    await tester.pumpAndSettle();
+    expect(find.text('الإعدادات'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.text('الإعدادات'))),
+      TextDirection.ltr,
+    );
+    expect(preferences.getString(movieCountryPreference), 'SA');
+
+    await unmount(tester);
+    appRouter.go('/home/0');
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+    expect(find.text('الرئيسية'), findsOneWidget);
     await unmount(tester);
   });
 

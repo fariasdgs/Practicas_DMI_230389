@@ -19,6 +19,50 @@ void main() {
   setUp(() => dotenv.loadFromString(envString: 'THE_MOVIEDB_KEY=test-key'));
 
   test(
+    'English synopsis fills an empty translation without changing the title',
+    () async {
+      final languages = <String>[];
+      final client = Dio()
+        ..interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) {
+              final language = options.queryParameters['language'] as String;
+              languages.add(language);
+              handler.resolve(
+                Response(
+                  requestOptions: options,
+                  data: {
+                    'page': 1,
+                    'total_pages': 1,
+                    'total_results': 1,
+                    'results': [
+                      {
+                        'id': 7,
+                        'poster_path': '/poster.jpg',
+                        'genre_ids': <int>[],
+                        'title': language == 'en-US' ? 'English title' : '中文标题',
+                        'overview': language == 'en-US'
+                            ? 'English synopsis'
+                            : '',
+                      },
+                    ],
+                  },
+                ),
+              );
+            },
+          ),
+        );
+      final movies = await MoviedbDatasource(
+        country: MovieCountry.china,
+        client: client,
+      ).getPopular();
+      expect(languages, ['zh-CN', 'en-US']);
+      expect(movies.single.title, '中文标题');
+      expect(movies.single.overview, 'English synopsis');
+    },
+  );
+
+  test(
     'All country queries send language and region; certifications stay local',
     () async {
       for (final country in MovieCountry.values) {
