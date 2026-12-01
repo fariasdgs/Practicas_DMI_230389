@@ -9,7 +9,7 @@ final movieCountryProvider = StateProvider<MovieCountry>((ref) {
       .watch(cinemaPreferencesProvider)
       ?.getString(movieCountryPreference);
   return MovieCountry.values
-          .where((country) => country.name == saved)
+          .where((country) => country.code == saved)
           .firstOrNull ??
       MovieCountry.mexico;
 });

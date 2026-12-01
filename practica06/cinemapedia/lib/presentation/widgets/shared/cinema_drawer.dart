@@ -54,7 +54,7 @@ class CinemaDrawer extends ConsumerWidget {
               ),
             ListTile(
               leading: const Icon(Icons.notifications_outlined),
-              title: const Text('Notificaciones'),
+              title: Text(selected.text('notifications')),
               onTap: () {
                 Navigator.of(context).pop();
                 context.push('/notificaciones');
@@ -62,7 +62,7 @@ class CinemaDrawer extends ConsumerWidget {
             ),
             ListTile(
               leading: const Icon(Icons.person_outline),
-              title: const Text('Mi cuenta'),
+              title: Text(selected.text('account')),
               onTap: () {
                 Navigator.of(context).pop();
                 context.push('/cuenta');

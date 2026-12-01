@@ -55,12 +55,14 @@ class MainApp extends ConsumerWidget {
     final country = ref.watch(movieCountryProvider);
     final preferences = ref.watch(cinemaPreferencesProvider);
     ref.listen(movieCountryProvider, (_, country) {
-      preferences?.setString(movieCountryPreference, country.name);
+      preferences?.setString(movieCountryPreference, country.code);
     });
     return MaterialApp.router(
       routerConfig: appRouter,
-      builder: (_, child) =>
-          NotificationScope(router: appRouter, child: child!),
+      builder: (_, child) => Directionality(
+        textDirection: TextDirection.ltr,
+        child: NotificationScope(router: appRouter, child: child!),
+      ),
       locale: Locale(country.languageCode, country.code),
       supportedLocales: MovieCountry.values
           .map((item) => Locale(item.languageCode, item.code))
