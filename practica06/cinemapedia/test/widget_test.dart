@@ -1,3 +1,4 @@
+import 'package:cinemapedia/presentation/providers/movies/content_type_provider.dart';
 import 'package:cinemapedia/config/constants/cinema_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cinemapedia/presentation/widgets/movies/movie_posterlink.dart';
@@ -615,6 +616,71 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
     expect(find.text('الرئيسية'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('Settings changes the catalog, search and favorites to Series', (
+    tester,
+  ) async {
+    final films = MemoryStorage();
+    final series = MemoryStorage();
+    films.favorites[1] = sampleMovie(1);
+    appRouter.go('/home/0');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          movieRepositoryProvider.overrideWith(
+            (ref) => FakeMoviesRepository(
+              ref.watch(movieCountryProvider),
+              contentType: ref.watch(contentTypeProvider),
+            ),
+          ),
+          actorsRepositoryProvider.overrideWithValue(FakeActorsRepository()),
+          localStorageProvider.overrideWithValue(films),
+          seriesStorageProvider.overrideWithValue(series),
+        ],
+        child: const MainApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Configuración'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Series'));
+    await tester.pumpAndSettle();
+    appRouter.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('Series del país'), findsOneWidget);
+
+    await tester.tap(find.text('Favoritos'));
+    await tester.pumpAndSettle();
+    expect(find.text('No tienes series favoritas'), findsOneWidget);
+    await tester.tap(find.text('Buscar series'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'serie');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'MX serie 2'));
+    await tester.pumpAndSettle();
+    expect(appRouter.state.uri.path, '/home/2/tv/2');
+    await tester.tap(find.text('Agregar a favoritos'));
+    await tester.pumpAndSettle();
+    expect(series.favorites.keys, [2]);
+    expect(films.favorites.keys, [1]);
+    appRouter.pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(MoviePosterLink), findsOneWidget);
+
+    final popularTab = find.descendant(
+      of: find.byType(BottomNavigationBar),
+      matching: find.text('Populares'),
+    );
+    await tester.tap(popularTab);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(MoviePosterLink).first);
+    await tester.pumpAndSettle();
+    expect(appRouter.state.uri.path, '/home/1/tv/1');
+    expect(tester.takeException(), isNull);
     await unmount(tester);
   });
 

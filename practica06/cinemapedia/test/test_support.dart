@@ -1,3 +1,4 @@
+import 'package:cinemapedia/domain/entities/content_type.dart';
 import 'package:cinemapedia/config/constants/movie_country.dart';
 import 'package:cinemapedia/domain/entities/actor.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
@@ -5,7 +6,12 @@ import 'package:cinemapedia/domain/repositories/actors_repository.dart';
 import 'package:cinemapedia/domain/repositories/movies_repository.dart';
 import 'package:cinemapedia/domain/entities/movie_trailer.dart';
 
-Movie sampleMovie(int id, {String title = 'Película de prueba'}) => Movie(
+Movie sampleMovie(
+  int id, {
+  String title = 'Película de prueba',
+  ContentType contentType = ContentType.movie,
+}) => Movie(
+  contentType: contentType,
   adult: false,
   backdropPath: 'https://example.com/backdrop.jpg',
   genreIds: [],
@@ -24,16 +30,24 @@ Movie sampleMovie(int id, {String title = 'Película de prueba'}) => Movie(
 
 class FakeMoviesRepository extends MoviesRepository {
   final MovieCountry country;
+  final ContentType contentType;
   final bool fail;
   final bool empty;
-  FakeMoviesRepository(this.country, {this.fail = false, this.empty = false});
+  FakeMoviesRepository(
+    this.country, {
+    this.fail = false,
+    this.empty = false,
+    this.contentType = ContentType.movie,
+  });
   List<Movie> get movies => empty
       ? []
       : List.generate(
           3,
           (index) => sampleMovie(
             index + 1,
-            title: '${country.code} película ${index + 1}',
+            contentType: contentType,
+            title:
+                '${country.code} ${contentType == ContentType.series ? 'serie' : 'película'} ${index + 1}',
           ),
         );
   Future<List<Movie>> _get(int page) async {
@@ -53,10 +67,13 @@ class FakeMoviesRepository extends MoviesRepository {
   Future<List<Movie>> getTopRated({int page = 1}) => _get(page);
   @override
   Future<List<Movie>> getSimilarMovies(String movieId) async =>
-      movies.where((movie) => movie.id.toString() != movieId).toList();
+      movies.where((movie) => movie.catalogId != movieId).toList();
 
   @override
-  Future<Movie> getMovieById(String id) async => movies.first;
+  Future<Movie> getMovieById(String id) async => movies.firstWhere(
+    (movie) => movie.catalogId == id,
+    orElse: () => movies.first,
+  );
   @override
   Future<List<Movie>> searchMovies(String query) async => movies;
   @override
