@@ -1,3 +1,4 @@
+import 'package:cinemapedia/presentation/widgets/shared/custom_appbar.dart';
 import 'package:cinemapedia/presentation/providers/storage/favorite_movies_provider.dart';
 import 'package:cinemapedia/presentation/widgets/movies/movies_mansory.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +24,20 @@ class FavoritesView extends ConsumerWidget {
           ),
         ),
         data: (movies) => movies.isEmpty
-            ? Center(child: Text(country.text('emptyFavorites')))
+            ? Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(country.text('emptyFavorites')),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: () => openMovieSearch(context, ref),
+                      icon: const Icon(Icons.search),
+                      label: Text(country.text('search')),
+                    ),
+                  ],
+                ),
+              )
             : MovieMasonry(
                 movies: movies,
                 loadNextPage: () async {

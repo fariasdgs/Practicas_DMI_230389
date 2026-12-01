@@ -44,26 +44,7 @@ class CustomAppbar extends ConsumerWidget {
               const CountrySelector(),
               IconButton(
                 tooltip: country.text('search'),
-                onPressed: () {
-                  final searchedMovies = ref.read(searchedMoviesProvider);
-                  final searchQuery = ref.read(searchQueryProvider);
-
-                  showSearch<Movie?>(
-                    query: searchQuery,
-                    context: context,
-                    delegate: SearchMovieDelegate(
-                      country: country,
-                      initialMovies: searchedMovies,
-                      searchMovies: ref
-                          .read(searchedMoviesProvider.notifier)
-                          .searchMoviesByQuery,
-                    ),
-                  ).then((movie) {
-                    if (movie == null || !context.mounted) return;
-
-                    context.push('/home/0/movie/${movie.id}');
-                  });
-                },
+                onPressed: () => openMovieSearch(context, ref),
                 icon: const Icon(Icons.search),
               ),
             ],
@@ -71,5 +52,24 @@ class CustomAppbar extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+Future<void> openMovieSearch(BuildContext context, WidgetRef ref) async {
+  final country = ref.read(movieCountryProvider);
+  final tab = GoRouterState.of(context).pathParameters['page'] ?? '0';
+  final movie = await showSearch<Movie?>(
+    query: ref.read(searchQueryProvider),
+    context: context,
+    delegate: SearchMovieDelegate(
+      country: country,
+      initialMovies: ref.read(searchedMoviesProvider),
+      searchMovies: ref
+          .read(searchedMoviesProvider.notifier)
+          .searchMoviesByQuery,
+    ),
+  );
+  if (movie != null && context.mounted) {
+    context.push('/home/$tab/movie/${movie.id}');
   }
 }
