@@ -45,6 +45,13 @@ class MemoryStorage extends LocalStorageDatasource {
 }
 
 class CountingRepository extends FakeMoviesRepository {
+  final queries = <String>[];
+  @override
+  Future<List<Movie>> searchMovies(String query) {
+    queries.add(query);
+    return super.searchMovies(query);
+  }
+
   int nowPlayingRequests = 0;
   CountingRepository() : super(MovieCountry.mexico);
   @override
@@ -456,6 +463,27 @@ void main() {
       await unmount(tester);
     },
   );
+
+  testWidgets('Search only requests the final text after rapid edits', (
+    tester,
+  ) async {
+    final repository = CountingRepository();
+    final router = routerForTest();
+    addTearDown(router.dispose);
+    await tester.pumpWidget(app(router, repository: repository));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.pumpAndSettle();
+    for (final text in ['sol', 'solar', 'sol']) {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    expect(repository.queries, isEmpty);
+    await tester.pumpAndSettle();
+    expect(repository.queries, ['sol']);
+    await unmount(tester);
+  });
 
   testWidgets('Invalid tab parameters do not crash navigation', (tester) async {
     for (final location in ['/home/invalid', '/home/99', '/home/-2']) {
