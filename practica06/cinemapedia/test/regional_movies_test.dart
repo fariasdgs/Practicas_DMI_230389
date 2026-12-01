@@ -28,6 +28,9 @@ void main() {
             onRequest: (options, handler) {
               expect(options.queryParameters['language'], country.language);
               expect(options.queryParameters['region'], country.code);
+              if (options.path.endsWith('/similar')) {
+                expect(options.path, '/movie/7/similar');
+              }
               if (options.path == '/discover/movie') {
                 expect(
                   options.queryParameters['with_origin_country'],
@@ -77,6 +80,7 @@ void main() {
         );
         final source = MoviedbDatasource(country: country, client: client);
         expect(await source.getMoviesByCountry(), isEmpty);
+        expect(await source.getSimilarMovies('7'), isEmpty);
         expect(await source.getNowPlaying(), isEmpty);
         expect(await source.getPopular(), isEmpty);
         expect(await source.getUpcoming(), isEmpty);
