@@ -55,6 +55,7 @@ class MainApp extends ConsumerWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       debugShowCheckedModeBanner: false,
       theme: AppTheme().getTheme(),
+      darkTheme: AppTheme().getTheme(brightness: Brightness.dark),
     );
   }
 }
