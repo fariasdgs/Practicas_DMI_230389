@@ -21,9 +21,18 @@ final similarMoviesProvider = FutureProvider.autoDispose.family((
   return ref.watch(movieRepositoryProvider).getSimilarMovies(movieId);
 });
 
+final movieVideosProvider = FutureProvider.autoDispose.family((
+  ref,
+  String movieId,
+) {
+  return ref.watch(movieRepositoryProvider).getVideos(movieId);
+});
+
 final movieTrailerProvider = FutureProvider.autoDispose.family((
   ref,
   String movieId,
 ) {
-  return ref.watch(movieRepositoryProvider).getTrailer(movieId);
+  return ref
+      .watch(movieVideosProvider(movieId).future)
+      .then((videos) => videos.where((video) => video.isTrailer).firstOrNull);
 });

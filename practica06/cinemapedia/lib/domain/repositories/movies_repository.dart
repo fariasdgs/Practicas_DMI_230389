@@ -8,7 +8,9 @@ abstract class MoviesRepository {
   Future<List<Movie>> getPopular({int page = 1});
   Future<List<Movie>> getUpcoming({int page = 1});
   Future<List<Movie>> getTopRated({int page = 1});
-  Future<MovieTrailer?> getTrailer(String movieId);
+  Future<List<MovieTrailer>> getVideos(String movieId);
+  Future<MovieTrailer?> getTrailer(String movieId) async =>
+      (await getVideos(movieId)).where((video) => video.isTrailer).firstOrNull;
 
   Future<String?> getCertification(String movieId);
 

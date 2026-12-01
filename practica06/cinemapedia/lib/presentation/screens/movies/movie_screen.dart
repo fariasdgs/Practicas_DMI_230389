@@ -161,6 +161,7 @@ class _MovieDetails extends ConsumerWidget {
           movieId: movie.id.toString(),
         ),
 
+        AdditionalMovieVideos(movieId: movie.id.toString()),
         ref
             .watch(similarMoviesProvider(movie.id.toString()))
             .when(
