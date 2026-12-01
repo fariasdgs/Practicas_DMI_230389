@@ -1,3 +1,6 @@
+import 'package:cinemapedia/config/constants/cinema_preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'presentation/notifications/notifications.dart';
 
 import 'package:flutter/material.dart';
@@ -35,7 +38,13 @@ Future<void> main() async {
 
   await dotenv.load(fileName: '.env');
 
-  runApp(const ProviderScope(child: MainApp()));
+  final preferences = await SharedPreferences.getInstance();
+  runApp(
+    ProviderScope(
+      overrides: [cinemaPreferencesProvider.overrideWithValue(preferences)],
+      child: const MainApp(),
+    ),
+  );
 }
 
 class MainApp extends ConsumerWidget {
@@ -44,6 +53,10 @@ class MainApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final country = ref.watch(movieCountryProvider);
+    final preferences = ref.watch(cinemaPreferencesProvider);
+    ref.listen(movieCountryProvider, (_, country) {
+      preferences?.setString(movieCountryPreference, country.name);
+    });
     return MaterialApp.router(
       routerConfig: appRouter,
       builder: (_, child) =>
