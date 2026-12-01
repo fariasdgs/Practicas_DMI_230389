@@ -117,11 +117,44 @@ class MoviedbDatasource extends MoviesDatasource {
     return movies;
   }
 
+  Future<List<Movie>> _getMovies(
+    String path, {
+    Map<String, dynamic> query = const {},
+  }) async {
+    final response = await dio.get<Map<String, dynamic>>(
+      path,
+      queryParameters: query,
+    );
+    final localized = response.data!;
+    final results = localized['results'] as List<dynamic>;
+    if (country.languageCode != 'en' && results.any(_hasMissingOverview)) {
+      try {
+        final english = await dio.get<Map<String, dynamic>>(
+          path,
+          queryParameters: {...query, 'language': 'en-US'},
+        );
+        final overviews = {
+          for (final item in english.data!['results'] as List<dynamic>)
+            item['id']: item['overview'],
+        };
+        for (final item in results.where(_hasMissingOverview)) {
+          item['overview'] = overviews[item['id']] ?? '';
+        }
+      } on DioException {
+        // Keep the regional results available if the fallback request fails.
+      }
+    }
+    return _jsonToMovies(localized);
+  }
+
+  bool _hasMissingOverview(dynamic item) =>
+      (item['overview'] as String? ?? '').trim().isEmpty;
+
   @override
   Future<List<Movie>> getMoviesByCountry({int page = 1}) async {
-    final response = await dio.get(
+    return _getMovies(
       '/discover/movie',
-      queryParameters: {
+      query: {
         'page': page,
         'with_origin_country': country.code,
         'sort_by': 'popularity.desc',
@@ -129,76 +162,55 @@ class MoviedbDatasource extends MoviesDatasource {
         'include_video': false,
       },
     );
-    return _jsonToMovies(response.data);
   }
 
   @override
   Future<List<Movie>> getNowPlaying({int page = 1}) async {
-    final response = await dio.get(
-      '/movie/now_playing',
-      queryParameters: {'page': page},
-    );
-
-    return _jsonToMovies(response.data);
+    return _getMovies('/movie/now_playing', query: {'page': page});
   }
 
   @override
   Future<List<Movie>> getPopular({int page = 1}) async {
-    final response = await dio.get(
-      '/movie/popular',
-      queryParameters: {'page': page},
-    );
-
-    return _jsonToMovies(response.data);
+    return _getMovies('/movie/popular', query: {'page': page});
   }
 
   @override
   Future<List<Movie>> getTopRated({int page = 1}) async {
-    final response = await dio.get(
-      '/movie/top_rated',
-      queryParameters: {'page': page},
-    );
-
-    return _jsonToMovies(response.data);
+    return _getMovies('/movie/top_rated', query: {'page': page});
   }
 
   @override
   Future<List<Movie>> getUpcoming({int page = 1}) async {
-    final response = await dio.get(
-      '/movie/upcoming',
-      queryParameters: {'page': page},
-    );
-
-    return _jsonToMovies(response.data);
+    return _getMovies('/movie/upcoming', query: {'page': page});
   }
 
   @override
   Future<List<Movie>> getSimilarMovies(String movieId) async {
-    final response = await dio.get('/movie/$movieId/similar');
-    return _jsonToMovies(response.data);
+    return _getMovies('/movie/$movieId/similar');
   }
 
   @override
   Future<Movie> getMovieById(String id) async {
-    final response = await dio.get('/movie/$id');
-    if (response.statusCode != 200) {
-      throw Exception('Movie with id: $id not found');
+    final path = '/movie/$id';
+    final response = await dio.get<Map<String, dynamic>>(path);
+    final localized = response.data!;
+    if (country.languageCode != 'en' && _hasMissingOverview(localized)) {
+      try {
+        final english = await dio.get<Map<String, dynamic>>(
+          path,
+          queryParameters: {'language': 'en-US'},
+        );
+        localized['overview'] = english.data?['overview'] ?? '';
+      } on DioException {
+        // A missing translation should not prevent opening a movie.
+      }
     }
-
-    final movieDetails = MovieDetails.fromJson(response.data);
-    final Movie movie = MovieMapper.movieDetailsToEntity(movieDetails);
-    return movie;
+    return MovieMapper.movieDetailsToEntity(MovieDetails.fromJson(localized));
   }
 
   @override
   Future<List<Movie>> searchMovies(String query) async {
     if (query.isEmpty) return [];
-
-    final response = await dio.get(
-      '/search/movie',
-      queryParameters: {'query': query},
-    );
-
-    return _jsonToMovies(response.data);
+    return _getMovies('/search/movie', query: {'query': query});
   }
 }
