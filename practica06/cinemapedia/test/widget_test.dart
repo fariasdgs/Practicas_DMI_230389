@@ -231,6 +231,7 @@ void main() {
     await tester.pumpWidget(app(router));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Logo Cinemapedia'), findsOneWidget);
+    expect(find.text('CINEMAPEDIA -\n230389'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
     expect(find.byType(Drawer), findsOneWidget);
@@ -619,7 +620,7 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('Settings changes the catalog, search and favorites to Series', (
+  testWidgets('Drawer changes the catalog, search and favorites to Series', (
     tester,
   ) async {
     final films = MemoryStorage();
@@ -645,11 +646,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Configuración'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Series'));
-    await tester.pumpAndSettle();
-    appRouter.pop();
+    final homeItem = find.widgetWithText(ListTile, 'Inicio');
+    final seriesItem = find.widgetWithText(ListTile, 'Series');
+    final popularItem = find.widgetWithText(ListTile, 'Populares');
+    expect(
+      tester.getTopLeft(seriesItem).dy,
+      greaterThan(tester.getTopLeft(homeItem).dy),
+    );
+    expect(
+      tester.getTopLeft(seriesItem).dy,
+      lessThan(tester.getTopLeft(popularItem).dy),
+    );
+    await tester.tap(seriesItem);
     await tester.pumpAndSettle();
     expect(find.text('Series del país'), findsOneWidget);
 
@@ -680,6 +688,14 @@ void main() {
     await tester.tap(find.byType(MoviePosterLink).first);
     await tester.pumpAndSettle();
     expect(appRouter.state.uri.path, '/home/1/tv/1');
+    appRouter.go('/home/0');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ListTile>(seriesItem).selected, isTrue);
+    await tester.tap(homeItem);
+    await tester.pumpAndSettle();
+    expect(find.text('Películas del país'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmount(tester);
   });
