@@ -13,19 +13,14 @@ flutter run
 
 ## Navegación y gestos
 
-- Menú hamburguesa: inicio, en cines, próximos estrenos, populares, mejor calificadas y países.
-- Logo propio en la barra y el menú; se conserva la configuración existente de icono y splash.
-- Deslizar horizontalmente: recorrer el carrusel o una lista.
-- Flechas: avanzar o retroceder. Doble toque: principio o final de las películas cargadas.
-- Doble toque en la mitad izquierda/derecha del carrusel: película anterior/siguiente.
-- Tocar una película: abrir el detalle.
-- Botón de flecha hacia arriba o Inicio: volver al principio de la pantalla.
-- Deslizar hacia abajo desde el inicio: recargar las cuatro secciones.
-- Las listas cargan más películas al acercarse al final; los errores permiten reintentar.
+- **Inicio** reúne el carrusel y las listas temáticas. Las flechas avanzan y retroceden, y el doble toque lleva al principio o al final del carrusel.
+- **Populares** muestra el catálogo en cuadrícula. Las listas cargan la página siguiente al acercarte al final.
+- **Favoritos** conserva las películas y series guardadas en listas separadas. Si la lista está vacía, puedes abrir la búsqueda desde la misma pestaña.
+- Abre el menú con el botón de la izquierda o deslizando desde el borde. En **Configuración → Contenido** puedes elegir Películas o Series. La app recuerda tu selección.
 
 ## Países e idiomas
 
-La bandera junto al botón de búsqueda cambia el país y el idioma de toda la interfaz:
+La bandera y **Configuración → Idioma** cambian la región y el idioma del catálogo:
 
 | Bandera | País | Consulta TMDB | Continente |
 | --- | --- | --- | --- |
@@ -36,21 +31,39 @@ La bandera junto al botón de búsqueda cambia el país y el idioma de toda la i
 | 🇯🇵 | Japón | `ja-JP`, región `JP` | Asia |
 | 🇿🇦 | Sudáfrica | `en-ZA`, región `ZA` | África |
 | 🇦🇺 | Australia | `en-AU`, región `AU` | Oceanía |
+| 🇨🇳 | China | `zh-CN`, región `CN` | Asia |
+| 🇸🇦 | Arabia Saudita | `ar-SA`, región `SA` | Asia |
 
-México es la selección inicial. Cambiar país reinicia las listas y la paginación, y actualiza títulos, sinopsis, géneros del detalle, textos de la interfaz, controles de Flutter y clasificaciones. Una respuesta pendiente del país anterior no se agrega al catálogo nuevo. La selección dura durante la sesión.
+México es la selección inicial. Cambiar país reinicia las listas y la paginación, y actualiza títulos, sinopsis, géneros del detalle, textos de la interfaz, controles de Flutter y clasificaciones. Una respuesta pendiente del país anterior no se agrega al catálogo nuevo. La región se conserva al cerrar la app. En árabe se mantiene la distribución de izquierda a derecha.
 
-`language` solicita las traducciones disponibles; `region` selecciona el mercado de consulta y sus estrenos. El carrusel y la primera sección, «Películas del país», consultan `/discover/movie` con `with_origin_country` para recomendar películas originarias del país seleccionado, ordenadas por popularidad. Las demás secciones mantienen sus consultas de cartelera, estrenos y popularidad regional. Una coproducción puede aparecer en varios países. Si TMDB no tiene una traducción, puede devolver el título original.
+`language` solicita las traducciones disponibles; `region` selecciona el mercado de consulta y sus estrenos. El carrusel y la primera sección, «Películas del país», consultan `/discover/movie` con `with_origin_country` para recomendar películas originarias del país seleccionado, ordenadas por popularidad. Las demás secciones mantienen sus consultas de cartelera, estrenos y popularidad regional. Una coproducción puede aparecer en varios países. Si falta la sinopsis traducida, la app consulta en inglés. En modo Series usa las rutas de TV de TMDB.
 
 ## Estrellas y clasificación
 
-El carrusel, las tarjetas y el detalle muestran el título localizado, cinco estrellas y la clasificación del país seleccionado.
+El carrusel muestra título y sinopsis. Las tarjetas de listas y la ficha muestran la puntuación. La clasificación regional aparece debajo de la fecha de estreno y junto a las estrellas en la ficha.
 
 - Las estrellas convierten la puntuación **global de TMDB** de 0–10 a 0–5; no representan votos separados por país. Mantén pulsado o pasa el cursor por la puntuación para consultar la nota original y el número de votos.
 - Las clasificaciones se obtienen de `/movie/{id}/release_dates`, exclusivamente del código de país seleccionado. Se prioriza el estreno en cines, después el limitado y las demás modalidades.
-- Si falta una clasificación local, se muestra «Sin clasificación» en el idioma elegido. Si falla la consulta, se muestra «No disponible» y se puede tocar para reintentar.
-- Las consultas de clasificación se comparten entre carrusel, listas y detalle para evitar solicitudes duplicadas del mismo país y película.
+- Las series consultan `/tv/{id}/content_ratings`. Cuando falta el dato del país seleccionado, aparece **NR**. Si falla la consulta, se muestra «No disponible» y se puede tocar para reintentar.
+- Los indicadores de clasificación de la ficha comparten la misma consulta.
 
 Referencias oficiales: [idiomas de TMDB](https://developer.themoviedb.org/docs/languages), [películas por país de origen](https://developer.themoviedb.org/reference/discover-movie), [estrenos por región](https://developer.themoviedb.org/reference/movie-now-playing-list) y [clasificaciones por película y país](https://developer.themoviedb.org/reference/movie-release-dates).
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    UI["Pantallas Flutter y rutas GoRouter"] --> RP["Proveedores Riverpod"]
+    RP --> CAT["Repositorios de catálogo y reparto"]
+    CAT --> TMDB["TMDB · películas y series"]
+    RP --> FAV["Drift · favoritos por tipo de contenido"]
+    RP --> PREF["SharedPreferences · idioma y contenido"]
+    UI --> PLAYER["Reproductor de YouTube"]
+```
+
+## APK para entrega
+
+Desde la carpeta de Cinemapedia, ejecuta `flutter build apk --release`. El archivo sale en `build/app/outputs/flutter-apk/app-release.apk`. El archivo distribuido debe usar una configuración de TMDB autorizada para la demo.
 
 ## Verificación
 
