@@ -1,3 +1,5 @@
+import 'package:cinemapedia/presentation/screens/settings/cinema_settings_screen.dart';
+
 import '../../presentation/account/account_screen.dart';
 import '../../presentation/notifications/notices_screen.dart';
 import '../../presentation/notifications/notifications.dart';
@@ -41,6 +43,10 @@ final appRouter = GoRouter(
             ? state.extra as CinemaNotice
             : null,
       ),
+    ),
+    GoRoute(
+      path: '/configuracion',
+      builder: (_, _) => const CinemaSettingsScreen(),
     ),
     GoRoute(path: '/cuenta', builder: (_, _) => const AccountScreen()),
     GoRoute(path: '/', redirect: (_, _) => '/home/0'),

@@ -121,7 +121,11 @@ class _MovieDetails extends ConsumerWidget {
                             .formatFullDate(movie.releaseDate!),
                       ),
                     MovieMetadata(movie: movie, showStars: false),
-                    Text(movie.overview),
+                    Text(
+                      movie.overview.trim().isEmpty
+                          ? country.text('overview')
+                          : movie.overview,
+                    ),
                   ],
                 ),
               ),
