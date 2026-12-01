@@ -32,6 +32,7 @@ class CustomBottomNavigation extends ConsumerWidget {
       currentIndex: currentIndex,
       onTap: (value) => onItemTapped(context, value),
       elevation: 0,
+      selectedItemColor: Theme.of(context).colorScheme.primary,
       items: [
         BottomNavigationBarItem(
           icon: const Icon(Icons.home_max),
@@ -39,7 +40,7 @@ class CustomBottomNavigation extends ConsumerWidget {
         ),
         BottomNavigationBarItem(
           icon: const Icon(Icons.label_outline),
-          label: country.text('categories'),
+          label: country.text('popular'),
         ),
         BottomNavigationBarItem(
           icon: const Icon(Icons.favorite_outline),

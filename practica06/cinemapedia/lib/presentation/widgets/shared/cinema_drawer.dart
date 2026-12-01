@@ -44,7 +44,7 @@ class CinemaDrawer extends ConsumerWidget {
                   ][index],
                 ),
                 title: Text(
-                  selected.text(['home', 'categories', 'favorites'][index]),
+                  selected.text(['home', 'popular', 'favorites'][index]),
                 ),
                 selected: currentIndex == index,
                 onTap: () {
