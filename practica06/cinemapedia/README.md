@@ -1,8 +1,29 @@
-# Cinemapedia · Práctica 06 · 230389
+# 🎬 Cinemapedia
 
-Aplicación Flutter con TMDB, Riverpod y GoRouter.
+**Práctica 06 · Desarrollo Móvil Integral**
 
-## Ejecutar
+Al Farias Leyva · Matrícula 230389
+
+Explora películas y series por país, consulta sus fichas y guarda tus favoritas. Cinemapedia está hecha con Flutter y usa el catálogo de The Movie Database (TMDB).
+
+## Demo en Appetize
+
+**[▶ Abrir Cinemapedia en Appetize](https://appetize.io/app/b_fhf5fu2rfifymzb7wdguvh7dnu?device=pixel7&osVersion=13.0&toolbar=true)**
+
+Dispositivo de la demo en el navegador · **Pixel 7 con Android 13**.
+
+## Qué puedes hacer
+
+| Función | Qué encontrarás |
+| --- | --- |
+| 🎞️ **Películas y series** | Cartelera, títulos populares y recomendaciones del país seleccionado. |
+| 🔎 **Búsqueda y fichas** | Busca por título y consulta sinopsis, reparto, puntuación, clasificación y tráileres. |
+| ⭐ **Favoritos** | Guarda películas y series en listas separadas. |
+| 🔔 **Notificaciones** | Prueba un aviso local desde **Menú → Notificaciones**. |
+
+[Ejecutar en local](#ejecutar-en-local) · [Arquitectura](#arquitectura) · [Cuenta y servidor local](#cuenta-y-servidor-local)
+
+## Ejecutar en local
 
 En esta carpeta, configura `.env` con `THE_MOVIEDB_KEY=tu_clave_de_tmdb` y ejecuta:
 
@@ -100,7 +121,9 @@ python3 tool/send_movie_notice.py MI_PROYECTO 550 'Nueva recomendación' 'Abre l
 Quita `--dry-run` para enviar el aviso. Usa `--image https://ejemplo.com/poster.jpg` para adjuntar una imagen a los avisos remotos compatibles. En iOS firma también el destino `NotificationService` con tu equipo. Las credenciales de envío se mantienen
 fuera de Flutter y del repositorio.
 
-## Cuenta y servidor local (secciones 19–20 y 25–26)
+## Cuenta y servidor local
+
+**Secciones 19–20 y 25–26**
 
 El menú **Mi cuenta** permite registrarte con el formulario Cubit/Formz,
 iniciar sesión con JWT y cerrar sesión. El catálogo sigue disponible

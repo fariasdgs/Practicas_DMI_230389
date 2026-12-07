@@ -1,6 +1,6 @@
-# Cinemapedia · Desarrollo Móvil Integral
+# Prácticas de Desarrollo Móvil Integral
 
-Proyecto académico para explorar películas, consultar su ficha y guardar favoritas. Integra un catálogo regional de TMDB, gestión de cuentas y notificaciones en una app Flutter.
+Repositorio de prácticas de la asignatura Desarrollo Móvil Integral. En la práctica 06, Cinemapedia reúne un catálogo regional de películas y series, favoritos, cuentas y notificaciones en una app Flutter.
 
 | Datos de la entrega |                                                             |
 | ------------------- | ----------------------------------------------------------- |
@@ -12,7 +12,7 @@ Proyecto académico para explorar películas, consultar su ficha y guardar favor
 | **Periodo**         | Septiembre–diciembre de 2026                                |
 | **Alcance**         | Integración de los contenidos del curso hasta la sección 26 |
 
-## Prácticas y proyecto de la asignatura
+## Prácticas de la asignatura
 
 | No. | Nombre                                                                | Descripción                                                                                                                         | Potenciador | Estatus      |
 | --- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------ |
@@ -21,10 +21,14 @@ Proyecto académico para explorar películas, consultar su ficha y guardar favor
 | 3.  | [Yes No App](Practica03/yes_no_app/)                                  | Crear una app que responda preguntas con respuestas automáticas Yes/No/Maybe                                                        | 30          | 🟢 Concluida |
 | 4.  | [Tikitoki App](Practica04/tikitoki/)                                  | El alumno creará una app de reproducción de videos verticales con el uso de Provider y tematización temporal de Halloween y Navidad | 30          | 🟢 Concluida |
 | 5.  | [Widgets App](Practica05/widgets_app/)                                | Crear un catálogo de widgets de Flutter con navegación por go_router y estado global (contador y tema) con Riverpod                 | 40          | 🟢 Concluida |
-| Proyecto integrador | [Cinemapedia](practica06/cinemapedia/) | Catálogo regional, favoritos, tráileres, notificaciones y autenticación. Contenidos hasta la sección 26. | — | Verificado en simulador |
+| 6. | [Cinemapedia](practica06/cinemapedia/) | Catálogo regional, favoritos, tráileres, notificaciones y autenticación. Contenidos hasta la sección 26. | — | Verificado en simulador |
 | PDF | [Manual Móvil Integral](ManualDMI/MANUAL_MOVIL_INTEGRAL_230389.pdf)   | Manual de referencia de la asignatura de Desarrollo Móvil Integral                                                                  | —           | Disponible   |
 
-## Ejecutar Cinemapedia
+## Probar Cinemapedia
+
+**[Abrir la demo en Appetize](https://appetize.io/app/b_fhf5fu2rfifymzb7wdguvh7dnu?device=pixel7&osVersion=13.0&toolbar=true)** · Pixel 7 con Android 13
+
+### Ejecutar en el simulador de iOS
 
 1. Abre el simulador de iOS desde Xcode.
 2. En `practica06/cinemapedia/.env`, configura `THE_MOVIEDB_KEY` con tu clave de TMDB.
