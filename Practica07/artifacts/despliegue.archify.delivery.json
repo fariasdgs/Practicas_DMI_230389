@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/Users/farias/UTXJ/10A-IDGS INTEGRADORA/Practicas_Integradora_230389/Practica07/artifacts/despliegue.archify.json",
+  "output": "/Users/farias/UTXJ/10A-IDGS INTEGRADORA/Practicas_Integradora_230389/Practica07/artifacts/despliegue.archify.html",
+  "specification": {
+    "sha256": "209d71b33c84c6e9aad132c46c2650444cb299f308f37dbe75d96b1267b4ddf9",
+    "bytes": 3310
+  },
+  "artifact": {
+    "sha256": "64de1390bacb7e50ff9d063bdac7bde2f4bf2b6f693f6e240eafd9ff8dea1da4",
+    "bytes": 807804
+  },
+  "validation": {
+    "checksPassed": 9,
+    "checkCount": 9,
+    "compositionProfile": "showcase",
+    "compositionStatus": "pass",
+    "errors": 0,
+    "warnings": 0
+  }
+}

@@ -22,6 +22,7 @@ Repositorio de prácticas de la asignatura Desarrollo Móvil Integral. En la pr�
 | 4.  | [Tikitoki App](Practica04/tikitoki/)                                  | El alumno creará una app de reproducción de videos verticales con el uso de Provider y tematización temporal de Halloween y Navidad | 30          | 🟢 Concluida |
 | 5.  | [Widgets App](Practica05/widgets_app/)                                | Crear un catálogo de widgets de Flutter con navegación por go_router y estado global (contador y tema) con Riverpod                 | 40          | 🟢 Concluida |
 | 6. | [Cinemapedia](practica06/cinemapedia/) | Catálogo regional, favoritos, tráileres, notificaciones y autenticación. Contenidos hasta la sección 26. | — | Verificado en simulador |
+| 7. | [Flutter a Google Play Store](Practica07/) | Infografía de 9 pasos y 3 fases para publicar una app Flutter en Google Play, con mapa de Archify. | — | Concluida |
 | PDF | [Manual Móvil Integral](ManualDMI/MANUAL_MOVIL_INTEGRAL_230389.pdf)   | Manual de referencia de la asignatura de Desarrollo Móvil Integral                                                                  | —           | Disponible   |
 
 ## Probar Cinemapedia

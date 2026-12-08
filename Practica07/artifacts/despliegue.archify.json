@@ -1,0 +1,170 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Flutter a Google Play Store",
+    "output": "Practica07/artifacts/despliegue.archify.html",
+    "quality_profile": "showcase",
+    "animation": "none"
+  },
+  "lanes": [
+    {
+      "id": "proyecto",
+      "label": "Proyecto Flutter"
+    },
+    {
+      "id": "play",
+      "label": "Google Play Console y tienda"
+    }
+  ],
+  "mainPath": [
+    "cuenta",
+    "preparar",
+    "firmar",
+    "compilar",
+    "pruebas",
+    "revision",
+    "publicada"
+  ],
+  "nodes": [
+    {
+      "id": "cuenta",
+      "lane": "play",
+      "col": 0,
+      "type": "external",
+      "label": "Cuenta",
+      "sublabel": "pago y verificación"
+    },
+    {
+      "id": "ficha",
+      "lane": "play",
+      "col": 2,
+      "type": "cloud",
+      "label": "Ficha",
+      "sublabel": "políticas y datos"
+    },
+    {
+      "id": "pruebas",
+      "lane": "play",
+      "col": 3,
+      "type": "cloud",
+      "label": "Pruebas",
+      "sublabel": "interna y cerrada",
+      "tag": "12 testers"
+    },
+    {
+      "id": "preparar",
+      "lane": "proyecto",
+      "col": 0,
+      "type": "frontend",
+      "label": "Preparar",
+      "sublabel": "ID, icono, versión"
+    },
+    {
+      "id": "firmar",
+      "lane": "proyecto",
+      "col": 1,
+      "type": "security",
+      "label": "Firmar",
+      "sublabel": "keystore de subida",
+      "tag": "secreto"
+    },
+    {
+      "id": "compilar",
+      "lane": "proyecto",
+      "col": 2,
+      "type": "backend",
+      "label": "Compilar",
+      "sublabel": "bundle AAB release"
+    },
+    {
+      "id": "corregir",
+      "lane": "proyecto",
+      "col": 4,
+      "type": "messagebus",
+      "label": "Corregir",
+      "sublabel": "sube versionCode"
+    },
+    {
+      "id": "revision",
+      "lane": "play",
+      "col": 4,
+      "type": "security",
+      "label": "Revisión",
+      "sublabel": "políticas de Google",
+      "tag": "puerta"
+    },
+    {
+      "id": "publicada",
+      "lane": "play",
+      "col": 5,
+      "type": "external",
+      "label": "Publicada",
+      "sublabel": "despliegue gradual"
+    }
+  ],
+  "edges": [
+    {
+      "from": "cuenta",
+      "to": "preparar",
+      "label": "app nueva",
+      "variant": "emphasis"
+    },
+    {
+      "from": "cuenta",
+      "to": "ficha"
+    },
+    {
+      "from": "preparar",
+      "to": "firmar"
+    },
+    {
+      "from": "firmar",
+      "to": "compilar"
+    },
+    {
+      "from": "compilar",
+      "to": "pruebas",
+      "label": "sube AAB",
+      "variant": "emphasis"
+    },
+    {
+      "from": "ficha",
+      "to": "pruebas",
+      "variant": "dashed"
+    },
+    {
+      "from": "pruebas",
+      "to": "revision",
+      "label": "producción",
+      "variant": "emphasis"
+    },
+    {
+      "from": "revision",
+      "to": "publicada",
+      "label": "aprobada",
+      "variant": "emphasis"
+    },
+    {
+      "from": "revision",
+      "to": "corregir",
+      "label": "rechazada",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "from": "publicada",
+      "to": "corregir",
+      "label": "nueva versión",
+      "variant": "dashed",
+      "role": "return"
+    },
+    {
+      "from": "corregir",
+      "to": "compilar",
+      "label": "recompilar",
+      "variant": "dashed",
+      "role": "return"
+    }
+  ]
+}
